@@ -1,0 +1,73 @@
+name: Atualizar Listas & Empacotar Extensão
+
+on:
+  schedule:
+    # Roda automaticamente toda segunda-feira às 06:00 UTC (03:00 BRT)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "packages/compiler/**"
+      - "packages/extension/**"
+      - "e2e/**"
+
+permissions:
+  contents: write
+
+jobs:
+  compile-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm install
+
+      - name: Verificar tipos TypeScript
+        run: npm run typecheck
+
+      - name: Rodar testes unitários e validação RE2
+        run: npm test
+
+      - name: Baixar listas atualizadas e compilar rulesets MV3
+        run: |
+          npm run fetch:lists
+          npm run compile:lists
+
+      - name: Rodar smoke test E2E com Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          xvfb-run --auto-servernum node e2e/extension.spec.mjs
+
+      - name: Empacotar extensão pronta para Chrome/Vivaldi (.zip)
+        run: |
+          cd packages/extension
+          zip -r ../../pro-blocker-extension.zip . -x "*.DS_Store" "_metadata/*" "*/_metadata/*"
+
+      - name: Publicar artefato da extensão
+        uses: actions/upload-artifact@v4
+        with:
+          name: pro-blocker-extension
+          path: pro-blocker-extension.zip
+
+      - name: Salvar rulesets atualizados no repositório (se houver mudanças)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/extension/rulesets/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(rulesets): atualizar listas MV3 e scriptlets"
+            git push
+          else
+            echo "Nenhuma alteração nas listas."
+          fi

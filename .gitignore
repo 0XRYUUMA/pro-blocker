@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache/
+_metadata/
+*.zip
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

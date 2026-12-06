@@ -1,0 +1,60 @@
+[
+  {
+    "rulesetId": "ruleset_ads",
+    "totalLines": 81145,
+    "networkRulesParsed": 55978,
+    "dnrRulesEmitted": 30000,
+    "regexRulesEmitted": 0,
+    "cosmeticRulesExtracted": 24888,
+    "scriptletRulesExtracted": 0,
+    "duplicatesRemoved": 0,
+    "skipped": {
+      "unsupported_modifier:popup": 72,
+      "ruleset_budget_reached": 25906
+    },
+    "validationErrors": [],
+    "validationWarnings": []
+  },
+  {
+    "rulesetId": "ruleset_privacy",
+    "totalLines": 57755,
+    "networkRulesParsed": 56929,
+    "dnrRulesEmitted": 30000,
+    "regexRulesEmitted": 7,
+    "cosmeticRulesExtracted": 7,
+    "scriptletRulesExtracted": 39,
+    "duplicatesRemoved": 4,
+    "skipped": {
+      "empty_pattern": 1,
+      "unknown_modifier:rewrite": 1,
+      "unknown_redirect_stub:nooptext": 1,
+      "unknown_redirect_stub:chartbeat.js": 2,
+      "unknown_redirect_stub:noopjson": 2,
+      "unknown_modifier:method": 1,
+      "unknown_redirect_stub:googletagmanager_gtm.js": 1,
+      "unknown_redirect_stub:noop.txt": 2,
+      "unsupported_modifier:redirect-rule": 1,
+      "unknown_redirect_stub:fingerprint2.js": 1,
+      "unsupported_modifier:badfilter": 1,
+      "ruleset_budget_reached": 26911
+    },
+    "validationErrors": [],
+    "validationWarnings": []
+  },
+  {
+    "rulesetId": "ruleset_ptbr",
+    "totalLines": 1750,
+    "networkRulesParsed": 331,
+    "dnrRulesEmitted": 305,
+    "regexRulesEmitted": 3,
+    "cosmeticRulesExtracted": 1356,
+    "scriptletRulesExtracted": 0,
+    "duplicatesRemoved": 0,
+    "skipped": {
+      "unsupported_modifier:popup": 25,
+      "empty_pattern": 1
+    },
+    "validationErrors": [],
+    "validationWarnings": []
+  }
+]

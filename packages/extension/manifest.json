@@ -1,0 +1,119 @@
+{
+  "manifest_version": 3,
+  "name": "Pro Blocker",
+  "version": "0.8.0",
+  "description": "Navegue sem anúncios, pop-ups nem telas chatas pedindo para desativar o bloqueador. Leve, silencioso e feito para Chrome e Vivaldi.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs",
+    "scripting",
+    "contextMenus",
+    "privacy"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "options_page": "ui/dashboard/dashboard.html",
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_ads",
+        "enabled": true,
+        "path": "rulesets/ruleset_ads.json"
+      },
+      {
+        "id": "ruleset_privacy",
+        "enabled": true,
+        "path": "rulesets/ruleset_privacy.json"
+      },
+      {
+        "id": "ruleset_ptbr",
+        "enabled": true,
+        "path": "rulesets/ruleset_ptbr.json"
+      },
+      {
+        "id": "ruleset_popups",
+        "enabled": true,
+        "path": "rulesets/ruleset_popups.json"
+      },
+      {
+        "id": "ruleset_quickfixes",
+        "enabled": true,
+        "path": "rulesets/ruleset_quickfixes.json"
+      },
+      {
+        "id": "ruleset_cookies",
+        "enabled": true,
+        "path": "rulesets/ruleset_cookies.json"
+      },
+      {
+        "id": "ruleset_telemetry",
+        "enabled": true,
+        "path": "rulesets/ruleset_telemetry.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": [
+        "rulesets/site-rules-data.js",
+        "content/scriptlets-engine.js",
+        "content/anti-popunder.js",
+        "content/privacy-shield.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.twitch.tv/*"],
+      "js": ["content/twitch-ad-guard.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.youtube.com/*"],
+      "js": ["content/youtube-guard.js"],
+      "run_at": "document_start",
+      "all_frames": false,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content/cosmetic-engine.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "resources/noop.js",
+        "resources/1x1.gif"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Pro Blocker",
+    "default_popup": "ui/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  }
+}

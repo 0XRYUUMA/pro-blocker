@@ -1,0 +1,9 @@
+[Adblock Plus 2.0]
+! Title: EasyList Portuguese Sample Fixture
+
+||pubads.g.doubleclick.net^$third-party,domain=g1.globo.com|uol.com.br
+||mgid.com^$third-party,script,image
+||taboola.com^$third-party,script,xmlhttprequest
+||outbrain.com^$third-party,script
+globo.com##.publicidade-topo
+uol.com.br##.banner-publicidade

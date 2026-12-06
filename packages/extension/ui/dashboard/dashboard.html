@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro Blocker — Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="nav-rail">
+        <div class="rail-brand">
+          <img src="../../icons/icon-128.png" alt="Pro Blocker" class="rail-logo" />
+          <div>
+            <h1 class="rail-title">Pro Blocker</h1>
+            <p class="rail-sub">MV3 Engine</p>
+          </div>
+        </div>
+
+        <nav class="rail-nav" aria-label="Seções do Dashboard">
+          <button class="nav-item is-active" data-tab="overview" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z" /></svg>
+            <span>Listas & Visão Geral</span>
+          </button>
+          <button class="nav-item" data-tab="rules" type="button">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+            <span>Regras Customizadas</span>
+          </button>
+          <button class="nav-item" data-tab="logger" type="button">
+            <svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 4 3 4-6" /></svg>
+            <span>Logger de Rede</span>
+          </button>
+          <button class="nav-item" data-tab="backup" type="button">
+            <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16" /></svg>
+            <span>Backup & JSON</span>
+          </button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <!-- TAB 1: OVERVIEW & LISTS -->
+        <section id="tab-overview" class="tab-panel is-active">
+          <header class="page-header">
+            <h2>Visão Geral & Listas de Filtros</h2>
+            <p>Gerencie os rulesets estáticos do motor declarativo e acompanhe sua configuração ativa.</p>
+          </header>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Listas ativas</span>
+              <strong id="kpi-rulesets" class="kpi-value">0 / 5</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Regras de rede manuais</span>
+              <strong id="kpi-net-rules" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Regras cosméticas</span>
+              <strong id="kpi-cosmetics" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Sites na whitelist</span>
+              <strong id="kpi-whitelist" class="kpi-value">0</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Módulos Especiais &amp; Privacidade</h3>
+              <span class="chip-muted">Proteção inteligente 100% local</span>
+            </div>
+            <div class="list-stack">
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Modo Twitch (Anti-Anúncios SSAI)</span>
+                  <span class="row-sub">Detecta intervalos comerciais no HLS (.m3u8) e alterna temporariamente para o stream de fallback sem anúncios.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="dashboard-twitch-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Modo YouTube (Anti-Anúncios &amp; Avisos)</span>
+                  <span class="row-sub">Oculta slots patrocinados, banners e diálogos de bloqueador sem interferir no player de vídeo.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="dashboard-youtube-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Anti-Beacon &amp; Limpeza de Links (DNR)</span>
+                  <span class="row-sub">Bloqueia beacons de telemetria de terceiros (ping) e remove ?si=, ?igsh=, utm_*, fbclid e gclid na navegação.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="dashboard-privacy-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Limpar links ao copiar (YouTube / Spotify / Instagram / X)</span>
+                  <span class="row-sub">Remove automaticamente parâmetros de rastreio quando você copia uma URL compartilhada.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="dashboard-autoclean-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Escudo de Privacidade (VPN-Lite)</h3>
+              <span class="chip-muted">Proteção nativa do navegador · 0ms de JS</span>
+            </div>
+            <div class="list-stack">
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Proteção contra vazamento de IP (WebRTC)</span>
+                  <span class="row-sub">Aplica <code>disable_non_proxied_udp</code> para impedir que sites descubram seu IP local/real via WebRTC.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="shield-webrtc-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">HTTPS-First automático (upgradeScheme)</span>
+                  <span class="row-sub">Promove links HTTP inseguros para HTTPS automaticamente (exceto localhost e rede local).</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="shield-https-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Global Privacy Control (Sec-GPC: 1) &amp; Cabeçalhos 3P</span>
+                  <span class="row-sub">Sinaliza não-rastreamento (Sec-GPC / DNT), remove X-Client-Data de terceiros e desliga &lt;a ping&gt;.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="shield-gpc-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Anti-Fingerprinting Cirúrgico (Battery &amp; Devices)</span>
+                  <span class="row-sub">Bloqueia leitura silenciosa da bateria e dispositivos pré-permissão sem tocar em Canvas/WebGL (inativo no modo Leve).</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="shield-fp-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+              <div class="list-row">
+                <div class="row-copy">
+                  <span class="row-title">Desativar Privacy Sandbox (Ad Topics / Measurement)</span>
+                  <span class="row-sub">Desliga APIs nativas de perfilamento publicitário do navegador quando disponíveis.</span>
+                </div>
+                <label class="m3-switch">
+                  <input id="shield-sandbox-toggle" type="checkbox" checked />
+                  <span class="m3-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Resumo de Bloqueios na Sessão</h3>
+              <span id="session-total-chip" class="chip-muted">0 bloqueios</span>
+            </div>
+            <div id="session-stats-body" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Rulesets Compilados (DNR MV3)</h3>
+            </div>
+            <div id="dashboard-rulesets" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: CUSTOM RULES -->
+        <section id="tab-rules" class="tab-panel">
+          <header class="page-header">
+            <h2>Regras Customizadas</h2>
+            <p>Crie bloqueios ou exceções dinâmicas de rede, ocultação cosmética por domínio e gerencie a whitelist.</p>
+          </header>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Regras de Rede Dinâmicas</h3>
+              <span class="chip-muted">Sintaxe: ||dominio.com^ ou @@||dominio.com^</span>
+            </div>
+            <form id="net-rule-form" class="inline-form">
+              <input
+                id="net-rule-input"
+                class="m3-input"
+                type="text"
+                placeholder="Ex: ||tracker.exemplo.com^ ou @@||api.exemplo.com^"
+                required
+              />
+              <button class="btn-primary" type="submit">Adicionar regra</button>
+            </form>
+            <div id="net-rules-list" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Regras Cosméticas por Domínio</h3>
+              <span class="chip-muted">Oculta elementos + fecha modais &lt;dialog&gt;</span>
+            </div>
+            <form id="cosmetic-rule-form" class="inline-form">
+              <input
+                id="cosmetic-domain-input"
+                class="m3-input"
+                type="text"
+                placeholder="Domínio (ex: redecanaisby.me)"
+                required
+              />
+              <input
+                id="cosmetic-selector-input"
+                class="m3-input"
+                type="text"
+                placeholder="Seletor CSS (ex: #rc-ad-dialog)"
+                required
+              />
+              <button class="btn-primary" type="submit">Adicionar</button>
+            </form>
+            <div id="cosmetic-rules-list" class="list-stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Sites na Whitelist Permanente</h3>
+            </div>
+            <form id="whitelist-form" class="inline-form">
+              <input
+                id="whitelist-input"
+                class="m3-input"
+                type="text"
+                placeholder="Domínio para pausar proteção (ex: banco.com.br)"
+                required
+              />
+              <button class="btn-tonal" type="submit">Adicionar à whitelist</button>
+            </form>
+            <div id="whitelist-list" class="list-stack"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LIVE NETWORK LOGGER -->
+        <section id="tab-logger" class="tab-panel">
+          <header class="page-header">
+            <h2>Logger de Rede em Tempo Real</h2>
+            <p>Inspecione exatamente quais URLs foram bloqueadas ou redirecionadas e crie exceções em 1 clique.</p>
+          </header>
+
+          <div id="logger-unsupported-banner" class="info-banner hidden">
+            O stream ao vivo (<code>onRuleMatchedDebug</code>) fica ativo apenas em extensões carregadas em modo desenvolvedor.
+          </div>
+
+          <div class="toolbar">
+            <input
+              id="logger-search"
+              class="m3-input"
+              type="search"
+              placeholder="Filtrar por domínio, URL ou ruleset..."
+            />
+            <button id="logger-pause-btn" class="btn-tonal" type="button">Pausar</button>
+            <button id="logger-clear-btn" class="btn-tonal" type="button">Limpar</button>
+          </div>
+
+          <div class="card table-card">
+            <table class="logger-table">
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  <th>Tipo</th>
+                  <th>Ruleset / Regra</th>
+                  <th>URL Bloqueada</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody id="logger-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: BACKUP & JSON -->
+        <section id="tab-backup" class="tab-panel">
+          <header class="page-header">
+            <h2>Backup & Restauração</h2>
+            <p>Exporte todas as suas listas ativas, whitelist, regras de rede e filtros cosméticos em um único JSON portátil.</p>
+          </header>
+
+          <div class="backup-grid">
+            <div class="card backup-card">
+              <h3>Exportar configuração</h3>
+              <p>Gera um arquivo <code>.json</code> completo para guardar ou transferir entre Chrome e Vivaldi.</p>
+              <button id="export-btn" class="btn-primary" type="button">Baixar backup JSON</button>
+            </div>
+
+            <div class="card backup-card">
+              <h3>Restaurar configuração</h3>
+              <p>Importa um backup JSON anterior e reaplica imediatamente todas as regras DNR e cosméticas.</p>
+              <label class="btn-tonal file-btn">
+                Selecionar arquivo JSON
+                <input id="import-input" type="file" accept="application/json,.json" hidden />
+              </label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="dashboard.js"></script>
+  </body>
+</html>

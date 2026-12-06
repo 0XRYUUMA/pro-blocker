@@ -1,0 +1,21 @@
+{
+  "name": "pro-blocker-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Bloqueador de anúncios e rastreadores em Manifest V3 para Chrome e Vivaldi",
+  "workspaces": [
+    "packages/compiler",
+    "packages/extension"
+  ],
+  "scripts": {
+    "build:compiler": "npm --workspace=@pro-blocker/compiler run build",
+    "compile:sample": "npm --workspace=@pro-blocker/compiler run compile:sample",
+    "fetch:lists": "npm --workspace=@pro-blocker/compiler run fetch:lists",
+    "compile:lists": "npm --workspace=@pro-blocker/compiler run compile:lists",
+    "test": "npm --workspace=@pro-blocker/compiler run test",
+    "typecheck": "npm --workspace=@pro-blocker/compiler run typecheck"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

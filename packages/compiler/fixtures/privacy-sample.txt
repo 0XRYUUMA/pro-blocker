@@ -1,0 +1,8 @@
+[Adblock Plus 2.0]
+! Title: EasyPrivacy Sample Fixture
+
+||google-analytics.com^$third-party,script,xmlhttprequest,ping
+||connect.facebook.net/en_US/fbevents.js$script,third-party
+||hotjar.com^$third-party
+||clarity.ms^$third-party,script
+$removeparam=utm_source|utm_medium|utm_campaign|fbclid|gclid

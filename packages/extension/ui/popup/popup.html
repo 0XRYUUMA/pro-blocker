@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pro Blocker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="sheet">
+      <header class="top-bar">
+        <div class="brand">
+          <img src="../../icons/icon-48.png" alt="Pro Blocker" class="brand-icon" />
+          <div class="brand-copy">
+            <h1 class="brand-title">Pro Blocker</h1>
+            <p id="domain-label" class="domain-label">Carregando...</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="status-chip" class="status-chip chip-active">Protegido</span>
+          <button id="open-dashboard-btn" class="icon-btn" type="button" title="Abrir Dashboard completo">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="popup-tabs" role="tablist" aria-label="Navegação rápida">
+        <button class="popup-tab is-active" data-popup-tab="site" role="tab" aria-selected="true" type="button">
+          Este site
+        </button>
+        <button class="popup-tab" data-popup-tab="lists" role="tab" aria-selected="false" type="button">
+          <span>Listas</span>
+          <span id="lists-count-badge" class="tab-badge">6/6</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: CURRENT SITE (Compact) -->
+      <div id="popup-panel-site" class="popup-panel is-active">
+        <section class="card hero-card">
+          <button
+            id="power-btn"
+            class="power-fab is-on"
+            type="button"
+            aria-pressed="true"
+            title="Alternar proteção neste site"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v9" />
+              <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+            </svg>
+          </button>
+
+          <div class="hero-body">
+            <p id="power-caption" class="power-caption">
+              Proteção ativa neste site
+            </p>
+            <div class="pill-row">
+              <button id="session-btn" class="tonal-pill" type="button">
+                Pausar sessão
+              </button>
+              <button id="diag-toggle-btn" class="tonal-pill" type="button">
+                Quebrou?
+              </button>
+              <button id="reload-btn" class="primary-pill hidden" type="button">
+                Recarregar
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="diag-card" class="card diag-card hidden">
+          <div class="diag-header">
+            <div class="row-copy">
+              <span class="row-title">Diagnóstico em 1 clique</span>
+              <span id="diag-subtitle" class="row-sub">Isole a camada sem desligar tudo.</span>
+            </div>
+            <button id="diag-reset-btn" class="text-btn hidden" type="button">Restaurar</button>
+          </div>
+          <div class="diag-actions">
+            <button id="diag-step1-btn" class="tonal-pill diag-btn" type="button">
+              1. Desativar Scriptlets &amp; Anti-Popunder
+            </button>
+            <button id="diag-step2-btn" class="tonal-pill diag-btn" type="button">
+              2. Desativar Cosméticos &amp; Overlays
+            </button>
+          </div>
+          <div class="diag-blocked-wrap">
+            <span class="section-title">3. Bloqueios recentes nesta aba</span>
+            <div id="diag-blocked-list" class="diag-blocked-list"></div>
+          </div>
+        </section>
+
+        <section class="card profile-card">
+          <div class="profile-header">
+            <span class="row-title">Perfil</span>
+            <span id="profile-reason" class="section-meta">Padrão</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Perfil de proteção do site">
+            <button class="seg-btn" data-profile="safe" type="button">Leve</button>
+            <button class="seg-btn" data-profile="balanced" type="button">Padrão</button>
+            <button class="seg-btn" data-profile="strict" type="button">Máximo</button>
+          </div>
+        </section>
+
+        <section class="tools-grid">
+          <button id="picker-btn" class="tool-tile" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4l7.07 17 2.51-7.39L21 11.07z" />
+            </svg>
+            <span>Selecionar</span>
+          </button>
+          <button id="zapper-btn" class="tool-tile" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M13 2L3 14h7l-1 8 10-12h-7z" />
+            </svg>
+            <span>Zapper</span>
+          </button>
+        </section>
+
+        <section class="card list-card">
+          <div class="list-row">
+            <div class="row-copy">
+              <span class="row-title">Anti-Popunder &amp; Overlays</span>
+              <span class="row-sub">Bloqueia abas ocultas e camadas invisíveis</span>
+            </div>
+            <label class="m3-switch">
+              <input id="antipopunder-toggle" type="checkbox" checked />
+              <span class="m3-track"></span>
+            </label>
+          </div>
+
+          <div id="twitch-guard-row" class="list-row divider hidden">
+            <div class="row-copy">
+              <span class="row-title">Modo Twitch (Anti-Anúncios)</span>
+              <span class="row-sub">Troca automática durante comerciais</span>
+            </div>
+            <label class="m3-switch">
+              <input id="twitch-guard-toggle" type="checkbox" checked />
+              <span class="m3-track"></span>
+            </label>
+          </div>
+
+          <div id="youtube-guard-row" class="list-row divider hidden">
+            <div class="row-copy">
+              <span class="row-title">Modo YouTube (Anti-Anúncios)</span>
+              <span class="row-sub">Oculta banners e avisos de bloqueador</span>
+            </div>
+            <label class="m3-switch">
+              <input id="youtube-guard-toggle" type="checkbox" checked />
+              <span class="m3-track"></span>
+            </label>
+          </div>
+
+          <div id="custom-rules-row" class="list-row divider hidden">
+            <div class="row-copy">
+              <span class="row-title">Elementos ocultos neste site</span>
+              <span id="custom-rules-count" class="row-sub">0 regras salvas</span>
+            </div>
+            <button id="clear-cosmetics-btn" class="text-btn" type="button">Limpar</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: FILTER LISTS & MANUAL SELECTOR -->
+      <div id="popup-panel-lists" class="popup-panel">
+        <section class="section-block">
+          <div class="section-header">
+            <h2 class="section-title">Listas de filtros</h2>
+            <span id="whitelist-meta" class="section-meta">0 exceções</span>
+          </div>
+          <div id="rulesets-list" class="card list-card compact-lists"></div>
+        </section>
+
+        <section class="card list-card">
+          <div class="list-row manual-row">
+            <input
+              id="manual-selector-input"
+              class="m3-input"
+              type="text"
+              placeholder="Bloquear seletor CSS (ex: #rc-ad-dialog)"
+            />
+            <button id="manual-selector-btn" class="primary-pill compact-pill" type="button">
+              Ocultar
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

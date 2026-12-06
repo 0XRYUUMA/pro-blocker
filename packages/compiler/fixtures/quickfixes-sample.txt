@@ -1,0 +1,28 @@
+[Adblock Plus 2.0]
+! Title: Quick Fixes & Anti-Adblock Defusers (based on uAssets)
+
+||cdn.jsdelivr.net/npm/disable-devtool@*$script
+||bvtpk.com^$third-party
+||servetraff.com^$third-party
+||srv224.com^$third-party
+
+! RedeCanais / RedeCanaisTV (wildcard TLD: redecanais.*, redecanaisby.me, redecanaistv.*)
+redecanais.*,redecanaistv.*##+js(set-cookie, adsCompleted, 1)
+redecanais.*,redecanaistv.*##+js(set-cookie, modalVisited, true)
+redecanais.*,redecanaistv.*##+js(set-local-storage-item, finalReloadDone, 1)
+redecanais.*,redecanaistv.*##+js(set-session-storage-item, finalReloadDone, 1)
+redecanais.*,redecanaistv.*##+js(set-constant, adClickCount, 0)
+redecanais.*,redecanaistv.*##+js(set-constant, close, undefined)
+redecanais.*,redecanaistv.*##+js(set-constant, DisableDevtool, undefined)
+redecanais.*,redecanaistv.*##+js(aopr, ConsoleBan)
+redecanais.*,redecanaistv.*##+js(aopr, disableDevtool)
+redecanais.*,redecanaistv.*##+js(prevent-fetch, mode:no-cors)
+redecanais.*,redecanaistv.*##+js(prevent-setTimeout, _0x, 500)
+redecanais.*,redecanaistv.*##+js(aeld, /contextmenu|keydown/)
+redecanais.*,redecanaistv.*##+js(remove-attr, href, a[href]#clickfakeplayer)
+redecanais.*,redecanaistv.*###rc-ad-dialog
+redecanais.*,redecanaistv.*##.swal2-container
+redecanais.*,redecanaistv.*##.swal2-popup
+redecanais.*,redecanaistv.*##.pm-ads-banner
+redecanais.*,redecanaistv.*###player:style(display: block !important;)
+redecanais.*,redecanaistv.*##html, body:style(overflow: auto !important;)

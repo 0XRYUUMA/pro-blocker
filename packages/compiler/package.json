@@ -1,0 +1,21 @@
+{
+  "name": "@pro-blocker/compiler",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "compile:sample": "tsx src/cli.ts compile --mode=sample",
+    "fetch:lists": "tsx src/cli.ts fetch",
+    "compile:lists": "tsx src/cli.ts compile --mode=live"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.4.5",
+    "vitest": "^1.6.0"
+  }
+}

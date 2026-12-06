@@ -1,0 +1,14 @@
+[Adblock Plus 2.0]
+! Title: EasyList Sample Fixture
+! Last modified: 2026-12-05
+
+||doubleclick.net^$third-party
+||googlesyndication.com^$script,subdocument,xmlhttprequest
+||adservice.google.com^$script
+||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$script,redirect=noopjs
+||doubleclick.net^$third-party
+@@||partner.example.com/ads-sdk.js$script,domain=example.com
+/\/ads\/banner_[0-9]+\.js$/$script
+##.ad-leaderboard
+example.com##.sponsored-sidebar
+example.com##+js(abort-on-property-read, adBlockDetected)

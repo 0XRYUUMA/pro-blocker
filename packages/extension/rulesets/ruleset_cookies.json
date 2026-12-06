@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.cookielaw.org^"
+    }
+  },
+  {
+    "id": 2,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||geolocation.onetrust.com^"
+    }
+  },
+  {
+    "id": 3,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||consent.cookiebot.com^"
+    }
+  },
+  {
+    "id": 4,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||consentcdn.cookiebot.com^"
+    }
+  },
+  {
+    "id": 5,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||sdk.privacy-center.org^"
+    }
+  },
+  {
+    "id": 6,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cmp.quantcast.com^"
+    }
+  },
+  {
+    "id": 7,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||quantcast.mgr.consensu.org^"
+    }
+  },
+  {
+    "id": 8,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn-cookieyes.com^"
+    }
+  },
+  {
+    "id": 9,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||app.usercentrics.eu^"
+    }
+  },
+  {
+    "id": 10,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||consent.trustarc.com^"
+    }
+  },
+  {
+    "id": 11,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.iubenda.com/cs/*"
+    }
+  },
+  {
+    "id": 12,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cmp.osano.com^"
+    }
+  }
+]
