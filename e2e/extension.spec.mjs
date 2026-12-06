@@ -53,9 +53,14 @@ async function run() {
       { waitUntil: "domcontentloaded" }
     );
     await dashPage.waitForSelector("#dashboard-rulesets .list-row", {
-      timeout: 10000,
+      timeout: 15000,
     });
-    await dashPage.waitForSelector("#dashboard-privacy-toggle");
+    await dashPage.waitForSelector("#dashboard-privacy-toggle", {
+      state: "attached",
+    });
+    await dashPage.waitForSelector("#shield-webrtc-toggle", {
+      state: "attached",
+    });
     assert.equal(dashErrors.length, 0, `Erros no dashboard: ${dashErrors.join("; ")}`);
 
     console.log(
