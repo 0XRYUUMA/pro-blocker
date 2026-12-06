@@ -11,6 +11,7 @@ on:
       - "packages/compiler/**"
       - "packages/extension/**"
       - "e2e/**"
+      - ".github/workflows/update-lists.yml"
 
 permissions:
   contents: write
@@ -53,11 +54,17 @@ jobs:
           cd packages/extension
           zip -r ../../pro-blocker-extension.zip . -x "*.DS_Store" "_metadata/*" "*/_metadata/*"
 
-      - name: Publicar artefato da extensão
-        uses: actions/upload-artifact@v4
-        with:
-          name: pro-blocker-extension
-          path: pro-blocker-extension.zip
+      - name: Publicar .zip na Release "latest" (sem consumir cota de Artifacts)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest pro-blocker-extension.zip --clobber
+          else
+            gh release create latest pro-blocker-extension.zip \
+              --title "Pro Blocker (Latest Build)" \
+              --notes "Build automático validado com TypeScript, Vitest (RE2 2KB) e Playwright E2E."
+          fi
 
       - name: Salvar rulesets atualizados no repositório (se houver mudanças)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
