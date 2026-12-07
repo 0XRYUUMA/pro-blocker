@@ -17,12 +17,22 @@ redecanais.*,redecanaistv.*##+js(set-constant, DisableDevtool, undefined)
 redecanais.*,redecanaistv.*##+js(aopr, ConsoleBan)
 redecanais.*,redecanaistv.*##+js(aopr, disableDevtool)
 redecanais.*,redecanaistv.*##+js(prevent-fetch, mode:no-cors)
+redecanais.*,redecanaistv.*##+js(prevent-fetch, /ads-gate\.php/)
 redecanais.*,redecanaistv.*##+js(prevent-setTimeout, _0x, 500)
 redecanais.*,redecanaistv.*##+js(aeld, /contextmenu|keydown/)
+redecanais.*,redecanaistv.*##+js(aeld, wheel, preventDefault)
 redecanais.*,redecanaistv.*##+js(remove-attr, href, a[href]#clickfakeplayer)
+redecanais.*,redecanaistv.*##+js(nowoif, /redirect\.api|ads-gate|\/iptv\//i)
 redecanais.*,redecanaistv.*###rc-ad-dialog
+redecanais.*,redecanaistv.*##dialog.rc-ad-dlg
+redecanais.*,redecanaistv.*##.rc-ad-dlg
+redecanais.*,redecanaistv.*##dialog:has(.rc-ad-abrir)
+redecanais.*,redecanaistv.*##dialog:has(.rc-pg)
+redecanais.*,redecanaistv.*###rcFitaInstant
+redecanais.*,redecanaistv.*##.rc-modal-ui
 redecanais.*,redecanaistv.*##.swal2-container
 redecanais.*,redecanaistv.*##.swal2-popup
 redecanais.*,redecanaistv.*##.pm-ads-banner
 redecanais.*,redecanaistv.*###player:style(display: block !important;)
-redecanais.*,redecanaistv.*##html, body:style(overflow: auto !important;)
+redecanais.*,redecanaistv.*##html:style(overflow-y: auto !important; height: auto !important;)
+redecanais.*,redecanaistv.*##body:style(overflow: visible !important; height: auto !important; position: static !important;)

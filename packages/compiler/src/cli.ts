@@ -8,10 +8,18 @@ import {
   allocateAdaptiveRulesetBudgets,
   buildSiteRulesBundle,
   compileFilterList,
+  getRuleDeduplicationKey,
   serializeSiteRulesToJs,
+  validateDnrRuleset,
+  type DnrRule,
   type ParsedCosmeticRule,
   type ParsedScriptletRule,
 } from "./index.js";
+
+interface CuratedRulesConfig {
+  rulesets?: Record<string, Array<Omit<DnrRule, "id">>>;
+  popupDomains?: string[];
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const COMPILER_ROOT = path.resolve(__dirname, "..");
@@ -40,8 +48,28 @@ async function runCompile(mode: "sample" | "live"): Promise<void> {
   const reports = [];
   const allCosmetics: ParsedCosmeticRule[] = [];
   const allScriptlets: ParsedScriptletRule[] = [];
+  const allPopupDomains = new Set<string>();
+
+  let curatedConfig: CuratedRulesConfig = {};
+  try {
+    const rawCurated = await readFile(
+      path.join(COMPILER_ROOT, "src", "config", "curated-rules.json"),
+      "utf-8"
+    );
+    curatedConfig = JSON.parse(rawCurated) as CuratedRulesConfig;
+    for (const dom of curatedConfig.popupDomains ?? []) {
+      const clean = String(dom ?? "").trim().toLowerCase();
+      if (clean) allPopupDomains.add(clean);
+    }
+  } catch {
+    // Optional curated rules
+  }
 
   // Always merge local quickfixes fixture so verified site defusers stay included
+  let localQuickfixDnrRules: DnrRule[] = [];
+  let localQuickfixCosmetics: ParsedCosmeticRule[] = [];
+  let localQuickfixScriptlets: ParsedScriptletRule[] = [];
+  let localQuickfixPopupDomains: string[] = [];
   try {
     const localQuickFixes = await readFile(
       path.join(FIXTURES_DIR, "quickfixes-sample.txt"),
@@ -50,8 +78,15 @@ async function runCompile(mode: "sample" | "live"): Promise<void> {
     const localParsed = compileFilterList(localQuickFixes, {
       rulesetId: "local_quickfixes",
     });
-    allCosmetics.push(...localParsed.cosmeticRules);
-    allScriptlets.push(...localParsed.scriptletRules);
+    localQuickfixDnrRules = localParsed.dnrRules;
+    localQuickfixCosmetics = localParsed.cosmeticRules;
+    localQuickfixScriptlets = localParsed.scriptletRules;
+    localQuickfixPopupDomains = localParsed.popupDomains;
+    allCosmetics.push(...localQuickfixCosmetics);
+    allScriptlets.push(...localQuickfixScriptlets);
+    for (const dom of localQuickfixPopupDomains) {
+      allPopupDomains.add(dom);
+    }
   } catch {
     // Optional fixture
   }
@@ -95,26 +130,79 @@ async function runCompile(mode: "sample" | "live"): Promise<void> {
       prioritizeByImpact: true,
     });
 
-    if (compiled.report.validationErrors.length > 0) {
+    for (const dom of compiled.popupDomains) {
+      allPopupDomains.add(dom);
+    }
+
+    const curatedForRuleset = curatedConfig.rulesets?.[source.rulesetId] ?? [];
+    let finalRules = compiled.dnrRules;
+    let extraRulesAdded = false;
+
+    if (
+      source.rulesetId === "ruleset_quickfixes" &&
+      mode === "live" &&
+      localQuickfixDnrRules.length > 0
+    ) {
+      const existingKeys = new Set(finalRules.map((r) => getRuleDeduplicationKey(r)));
+      let nextId = finalRules.reduce((max, r) => Math.max(max, r.id), 0) + 1;
+      const missingLocalRules: DnrRule[] = [];
+      for (const localRule of localQuickfixDnrRules) {
+        const key = getRuleDeduplicationKey(localRule);
+        if (!existingKeys.has(key)) {
+          existingKeys.add(key);
+          missingLocalRules.push({
+            ...localRule,
+            id: nextId++,
+          });
+        }
+      }
+      if (missingLocalRules.length > 0) {
+        finalRules = [...finalRules, ...missingLocalRules];
+        extraRulesAdded = true;
+      }
+    }
+
+    if (curatedForRuleset.length > 0) {
+      let nextId =
+        finalRules.reduce((max, r) => Math.max(max, r.id), 0) + 1;
+      const curatedWithIds: DnrRule[] = curatedForRuleset.map((r) => ({
+        ...r,
+        id: nextId++,
+      }));
+      finalRules = [...finalRules, ...curatedWithIds];
+      extraRulesAdded = true;
+    }
+
+    const finalValidation =
+      extraRulesAdded
+        ? validateDnrRuleset(finalRules)
+        : { errors: compiled.report.validationErrors };
+
+    if (finalValidation.errors.length > 0) {
       console.error(
         `✗ Erros de validação em ${source.rulesetId}:`,
-        compiled.report.validationErrors
+        finalValidation.errors
       );
       process.exitCode = 1;
       return;
     }
 
     const outPath = path.join(OUTPUT_RULESETS_DIR, `${source.rulesetId}.json`);
-    await writeFile(outPath, JSON.stringify(compiled.dnrRules, null, 2), "utf-8");
-    reports.push(compiled.report);
+    await writeFile(outPath, JSON.stringify(finalRules, null, 2), "utf-8");
+    reports.push({
+      ...compiled.report,
+      dnrRulesEmitted: finalRules.length,
+      validationErrors: finalValidation.errors,
+    });
 
     allCosmetics.push(...compiled.cosmeticRules);
     allScriptlets.push(...compiled.scriptletRules);
 
     console.log(
-      `✓ ${source.rulesetId}.json — ${compiled.report.dnrRulesEmitted} regras DNR (teto adaptativo: ${budget}), ` +
+      `✓ ${source.rulesetId}.json — ${finalRules.length} regras DNR (teto adaptativo: ${budget}), ` +
         `${compiled.report.cosmeticRulesExtracted} cosméticas, ` +
         `${compiled.report.scriptletRulesExtracted} scriptlets, ` +
+        `${compiled.popupDomains.length} domínios $popup, ` +
         `${compiled.report.duplicatesRemoved} duplicadas removidas`
     );
   }
@@ -127,6 +215,67 @@ async function runCompile(mode: "sample" | "live"): Promise<void> {
     `✓ site-rules-data.js — ${Object.keys(siteBundle.exact).length} domínios exatos, ` +
       `${siteBundle.wildcard.length} wildcards de TLD compilados`
   );
+
+  // Emit lightweight frame bundle (local quickfixes) for all_frames cross-origin iframes
+  const frameBundle = buildSiteRulesBundle(
+    localQuickfixCosmetics,
+    localQuickfixScriptlets
+  );
+  const frameBundlePath = path.join(OUTPUT_RULESETS_DIR, "frame-rules-data.js");
+  await writeFile(
+    frameBundlePath,
+    serializeSiteRulesToJs(frameBundle, "__PB_FRAME_RULES__"),
+    "utf-8"
+  );
+  console.log(
+    `✓ frame-rules-data.js — ${Object.keys(frameBundle.exact).length} domínios exatos, ` +
+      `${frameBundle.wildcard.length} wildcards de TLD compilados para iframes`
+  );
+
+  // Emit lightweight remote-quickfixes.json for background auto-update via GitHub
+  const remotePopupDomainSet = new Set<string>();
+  for (const dom of curatedConfig.popupDomains ?? []) {
+    const clean = String(dom ?? "").trim().toLowerCase();
+    if (clean) remotePopupDomainSet.add(clean);
+  }
+  for (const dom of localQuickfixPopupDomains) {
+    const clean = String(dom ?? "").trim().toLowerCase();
+    if (clean) remotePopupDomainSet.add(clean);
+  }
+  const remoteDnrRules = localQuickfixDnrRules
+    .filter(
+      (r) =>
+        (r.action.type === "block" || r.action.type === "allow") &&
+        !r.condition.regexFilter
+    )
+    .map((r) => ({
+      priority: r.priority,
+      action: r.action,
+      condition: r.condition,
+    }));
+  const remotePayload = {
+    schemaVersion: 1,
+    updatedAt: new Date().toISOString(),
+    popupDomains: Array.from(remotePopupDomainSet).sort(),
+    siteRules: frameBundle,
+    dnrRules: remoteDnrRules,
+  };
+  await writeFile(
+    path.join(OUTPUT_RULESETS_DIR, "remote-quickfixes.json"),
+    JSON.stringify(remotePayload, null, 2),
+    "utf-8"
+  );
+  console.log(
+    `✓ remote-quickfixes.json — ${remotePayload.popupDomains.length} domínios popunder, ` +
+      `${remotePayload.dnrRules.length} regras DNR, ${frameBundle.wildcard.length} wildcards`
+  );
+
+  const sortedPopupDomains = Array.from(allPopupDomains).sort();
+  const popupDomainsJs =
+    "/* Auto-generated by @pro-blocker/compiler — do not edit manually */\n" +
+    `export const COMPILED_POPUP_DOMAINS = new Set(${JSON.stringify(sortedPopupDomains)});\n`;
+  await writeFile(path.join(OUTPUT_RULESETS_DIR, "popup-domains.js"), popupDomainsJs, "utf-8");
+  console.log(`✓ popup-domains.js — ${sortedPopupDomains.length} domínios $popup/$popunder`);
 
   const reportPath = path.join(OUTPUT_RULESETS_DIR, "compilation-report.json");
   await writeFile(reportPath, JSON.stringify(reports, null, 2), "utf-8");

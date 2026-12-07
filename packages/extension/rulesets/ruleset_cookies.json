@@ -106,5 +106,168 @@
       "domainType": "thirdParty",
       "urlFilter": "||cmp.osano.com^"
     }
+  },
+  {
+    "id": 13,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": ["s3.glbimg.com"],
+      "urlFilter": "/lgpd-lib/lgpd-lib",
+      "resourceTypes": ["script", "stylesheet"]
+    }
+  },
+  {
+    "id": 14,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||tag.goadopt.io^"
+    }
+  },
+  {
+    "id": 15,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.goadopt.io^"
+    }
+  },
+  {
+    "id": 16,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||fundingchoicesmessages.google.com^"
+    }
+  },
+  {
+    "id": 17,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.privacy-mgmt.com^"
+    }
+  },
+  {
+    "id": 18,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.cookie-script.com^"
+    }
+  },
+  {
+    "id": 19,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.cookiehub.eu^"
+    }
+  },
+  {
+    "id": 20,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cookiehub.net^"
+    }
+  },
+  {
+    "id": 21,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||app.termly.io^"
+    }
+  },
+  {
+    "id": 22,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cc.cdn.civiccomputing.com^"
+    }
+  },
+  {
+    "id": 23,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||consent.truste.com^"
+    }
+  },
+  {
+    "id": 24,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.consentmanager.net^"
+    }
+  },
+  {
+    "id": 25,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||delivery.consentmanager.net^"
+    }
+  },
+  {
+    "id": 26,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||web.cmp.usercentrics.eu^"
+    }
+  },
+  {
+    "id": 27,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||privacy-proxy.usercentrics.eu^"
+    }
+  },
+  {
+    "id": 28,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cmp.inmobi.com^"
+    }
+  },
+  {
+    "id": 29,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cookies.uol.com.br^"
+    }
+  },
+  {
+    "id": 30,
+    "priority": 10,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||c.jsuol.com.br/assets/lgpd",
+      "resourceTypes": ["script", "stylesheet"]
+    }
   }
 ]

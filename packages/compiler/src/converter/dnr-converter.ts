@@ -31,8 +31,23 @@ const RESOURCE_TYPE_ALIASES: Record<string, ResourceType> = {
 const REDIRECT_STUBS: Record<string, string> = {
   noopjs: "/resources/noop.js",
   "noop.js": "/resources/noop.js",
+  "googlesyndication_adsbygoogle.js": "/resources/noop.js",
+  "googletagmanager_gtm.js": "/resources/noop.js",
+  "popads.net.js": "/resources/noop.js",
+  nooptext: "/resources/noop.txt",
+  "noop.txt": "/resources/noop.txt",
+  noopjson: "/resources/noop.txt",
+  noophtml: "/resources/noop.html",
+  "noop.html": "/resources/noop.html",
+  noopframe: "/resources/noop.html",
   "1x1-transparent.gif": "/resources/1x1.gif",
   "1x1.gif": "/resources/1x1.gif",
+  "2x2.png": "/resources/1x1.gif",
+  "google-ima.js": "/resources/google-ima.js",
+  "fuckadblock.js-3.2.0": "/resources/fuckadblock.js",
+  "fuckadblock.js": "/resources/fuckadblock.js",
+  "noopmp3-0.1s": "/resources/noop.mp3",
+  "noop-0.1s.mp3": "/resources/noop.mp3",
 };
 
 const UNSUPPORTED_MODIFIERS = new Set([
@@ -47,7 +62,6 @@ const UNSUPPORTED_MODIFIERS = new Set([
   "specifichide",
   "shide",
   "cname",
-  "redirect-rule",
   "replace",
   "denyallow",
 ]);
@@ -156,11 +170,12 @@ export function convertNetworkRuleToDnr(
       continue;
     }
 
-    if (key === "redirect") {
+    if (key === "redirect" || key === "redirect-rule") {
       if (typeof rawVal !== "string") {
         return { ok: false, reason: "invalid_redirect_option" };
       }
-      const stub = REDIRECT_STUBS[rawVal.toLowerCase()];
+      const normalizedStubKey = rawVal.replace(/:\d+$/, "").toLowerCase();
+      const stub = REDIRECT_STUBS[normalizedStubKey];
       if (!stub) {
         return { ok: false, reason: `unknown_redirect_stub:${rawVal}` };
       }

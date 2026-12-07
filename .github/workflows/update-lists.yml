@@ -52,7 +52,7 @@ jobs:
       - name: Empacotar extensão pronta para Chrome/Vivaldi (.zip)
         run: |
           cd packages/extension
-          zip -r ../../pro-blocker-extension.zip . -x "*.DS_Store" "_metadata/*" "*/_metadata/*"
+          zip -r ../../pro-blocker-extension.zip . -x "*.DS_Store" "_metadata/*" "*/_metadata/*" "package.json"
 
       - name: Publicar .zip na Release "latest" (sem consumir cota de Artifacts)
         env:

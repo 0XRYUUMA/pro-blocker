@@ -24,10 +24,12 @@ export interface CompileOutput {
   dnrRules: DnrRule[];
   cosmeticRules: ParsedCosmeticRule[];
   scriptletRules: ParsedScriptletRule[];
+  popupDomains: string[];
   report: CompilationReport;
 }
 
 const PURE_DOMAIN_FILTER_RE = /^\|\|[a-z0-9.-]+\^$/i;
+const POPUP_DOMAIN_EXTRACT_RE = /^\|\|([a-z0-9-]+(?:\.[a-z0-9-]+)+)[\^/]?$/i;
 const HIGH_IMPACT_TYPES = new Set(["script", "sub_frame", "xmlhttprequest", "ping"]);
 
 /**
@@ -99,6 +101,7 @@ export function compileFilterList(
   const candidates: Array<{ rule: DnrRule; order: number; impact: number }> = [];
   const cosmeticRules: ParsedCosmeticRule[] = [];
   const scriptletRules: ParsedScriptletRule[] = [];
+  const popupDomainSet = new Set<string>();
   const seenKeys = new Set<string>();
   const skipped: Record<string, number> = {};
 
@@ -135,6 +138,14 @@ export function compileFilterList(
     }
 
     networkRulesParsed++;
+
+    if (!item.isException && (item.options.popup || item.options.popunder)) {
+      const match = POPUP_DOMAIN_EXTRACT_RE.exec(item.pattern.trim());
+      const domain = match?.[1]?.toLowerCase();
+      if (domain && domain !== "localhost" && !domain.includes("*")) {
+        popupDomainSet.add(domain);
+      }
+    }
 
     const converted = convertNetworkRuleToDnr(item, orderCounter + 1);
     if (!converted.ok) {
@@ -199,6 +210,7 @@ export function compileFilterList(
     dnrRules,
     cosmeticRules,
     scriptletRules,
+    popupDomains: Array.from(popupDomainSet).sort(),
     report: {
       rulesetId: options.rulesetId,
       totalLines: parsedLines.length,

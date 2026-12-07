@@ -32,8 +32,17 @@ const popupPanels = {
   lists: document.getElementById("popup-panel-lists"),
 };
 const listsCountBadge = document.getElementById("lists-count-badge");
+const popupVersionBadge = document.getElementById("popup-version-badge");
+
+if (popupVersionBadge && chrome.runtime?.getManifest) {
+  popupVersionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
+}
 
 let currentState = null;
+
+const enableTransitions = () => document.body.classList.add("is-ready");
+window.addEventListener("pointerdown", enableTransitions, { once: true, capture: true });
+window.addEventListener("keydown", enableTransitions, { once: true, capture: true });
 
 popupTabs.forEach((tabBtn) => {
   tabBtn.addEventListener("click", () => {
@@ -432,18 +441,26 @@ antiPopunderToggle.addEventListener("change", async () => {
   showReloadHint();
 });
 
-pickerBtn.addEventListener("click", async () => {
+pickerBtn.addEventListener("click", () => {
   if (!currentState?.tabId || currentState.isInternalPage) return;
-  chrome.tabs.sendMessage(currentState.tabId, { type: "START_PICKER" }, () => {
-    window.close();
-  });
+  chrome.runtime.sendMessage(
+    { type: "LAUNCH_INTERACTIVE_TOOL", tabId: currentState.tabId, mode: "picker" },
+    () => {
+      void chrome.runtime.lastError;
+      window.close();
+    }
+  );
 });
 
-zapperBtn.addEventListener("click", async () => {
+zapperBtn.addEventListener("click", () => {
   if (!currentState?.tabId || currentState.isInternalPage) return;
-  chrome.tabs.sendMessage(currentState.tabId, { type: "START_ZAPPER" }, () => {
-    window.close();
-  });
+  chrome.runtime.sendMessage(
+    { type: "LAUNCH_INTERACTIVE_TOOL", tabId: currentState.tabId, mode: "zapper" },
+    () => {
+      void chrome.runtime.lastError;
+      window.close();
+    }
+  );
 });
 
 clearCosmeticsBtn.addEventListener("click", async () => {
@@ -469,9 +486,11 @@ async function init() {
   try {
     const state = await sendMessage({ type: "GET_POPUP_STATE" });
     renderState(state);
+    document.body.classList.add("is-loaded");
   } catch (err) {
     domainLabel.textContent = "Erro ao carregar";
     powerCaption.textContent = err.message;
+    document.body.classList.add("is-loaded");
   }
 }
 

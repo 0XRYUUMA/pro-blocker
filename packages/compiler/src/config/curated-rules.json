@@ -1,0 +1,117 @@
+{
+  "rulesets": {
+    "ruleset_popups": [
+      {
+        "priority": 40,
+        "action": {
+          "type": "block"
+        },
+        "condition": {
+          "domainType": "thirdParty",
+          "requestDomains": [
+            "wkbc21.com",
+            "wkbc42.com",
+            "acscdn.com",
+            "adcash.com",
+            "popads.net",
+            "popcash.net",
+            "clickadu.com",
+            "hilltopads.net",
+            "onclkds.com",
+            "pemsrv.com",
+            "tsyndicate.com",
+            "realsrv.com",
+            "profitablegatecpm.com",
+            "highperformanceformat.com",
+            "go.xlirdr.com",
+            "go.rmhfrtnd.com",
+            "magsrv.com",
+            "doublepimp.com",
+            "juicyads.com",
+            "exoclick.com",
+            "directyp.org",
+            "aarems.org",
+            "nresystems.com"
+          ],
+          "resourceTypes": [
+            "script",
+            "sub_frame",
+            "xmlhttprequest",
+            "ping",
+            "image",
+            "other"
+          ]
+        }
+      },
+      {
+        "priority": 40,
+        "action": {
+          "type": "block"
+        },
+        "condition": {
+          "requestDomains": [
+            "wkbc21.com",
+            "wkbc42.com",
+            "acscdn.com",
+            "onclkds.com",
+            "pemsrv.com",
+            "profitablegatecpm.com",
+            "highperformanceformat.com",
+            "go.xlirdr.com",
+            "go.rmhfrtnd.com",
+            "popads.net",
+            "popcash.net",
+            "realsrv.com",
+            "tsyndicate.com",
+            "directyp.org",
+            "aarems.org",
+            "nresystems.com"
+          ],
+          "resourceTypes": [
+            "main_frame"
+          ]
+        }
+      }
+    ],
+    "ruleset_quickfixes": [
+      {
+        "priority": 50,
+        "action": {
+          "type": "redirect",
+          "redirect": {
+            "extensionPath": "/resources/1x1.gif"
+          }
+        },
+        "condition": {
+          "initiatorDomains": [
+            "twitch.tv"
+          ],
+          "resourceTypes": [
+            "image",
+            "xmlhttprequest",
+            "other"
+          ],
+          "urlFilter": "||amazon-adsystem.com/x/px/TWILIGHT_BLOCKER_PROBE"
+        }
+      }
+    ]
+  },
+  "popupDomains": [
+    "wkbc21.com",
+    "wkbc42.com",
+    "acscdn.com",
+    "onclkds.com",
+    "pemsrv.com",
+    "profitablegatecpm.com",
+    "highperformanceformat.com",
+    "go.xlirdr.com",
+    "go.rmhfrtnd.com",
+    "popads.net",
+    "popcash.net",
+    "realsrv.com",
+    "tsyndicate.com",
+    "directyp.org",
+    "aarems.org",
+    "nresystems.com"
+  ]
+}

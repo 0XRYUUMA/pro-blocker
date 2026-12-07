@@ -7,6 +7,8 @@ const kpiNetRules = document.getElementById("kpi-net-rules");
 const kpiCosmetics = document.getElementById("kpi-cosmetics");
 const kpiWhitelist = document.getElementById("kpi-whitelist");
 const dashboardRulesets = document.getElementById("dashboard-rulesets");
+const remoteSyncStatus = document.getElementById("remote-sync-status");
+const remoteSyncBtn = document.getElementById("remote-sync-btn");
 const dashboardTwitchToggle = document.getElementById("dashboard-twitch-toggle");
 const dashboardYoutubeToggle = document.getElementById("dashboard-youtube-toggle");
 const dashboardPrivacyToggle = document.getElementById("dashboard-privacy-toggle");
@@ -40,6 +42,11 @@ const loggerTbody = document.getElementById("logger-tbody");
 
 const exportBtn = document.getElementById("export-btn");
 const importInput = document.getElementById("import-input");
+const dashboardVersionBadge = document.getElementById("dashboard-version-badge");
+
+if (dashboardVersionBadge && chrome.runtime?.getManifest) {
+  dashboardVersionBadge.textContent = `v${chrome.runtime.getManifest().version}`;
+}
 
 let state = null;
 let loggerEvents = [];
@@ -132,6 +139,23 @@ function renderOverview() {
   }
 
   dashboardRulesets.innerHTML = "";
+  if (remoteSyncStatus) {
+    const rf = state.remoteQuickfixes;
+    if (rf?.lastError) {
+      remoteSyncStatus.textContent = `Erro sync: ${rf.lastError}`;
+    } else if (rf?.lastUpdatedAt) {
+      const when = new Date(rf.lastUpdatedAt).toLocaleString("pt-BR");
+      const total =
+        (rf.counts?.dnrRules ?? 0) +
+        (rf.counts?.exactSites ?? 0) +
+        (rf.counts?.wildcardSites ?? 0);
+      remoteSyncStatus.textContent = `Remoto (${total}) · ${when}`;
+    } else if (rf?.lastCheckedAt) {
+      remoteSyncStatus.textContent = "Remoto em dia";
+    } else {
+      remoteSyncStatus.textContent = "Quick Fixes: local";
+    }
+  }
   for (const rs of state.rulesetsCatalog) {
     const row = document.createElement("div");
     row.className = "list-row";
@@ -540,5 +564,22 @@ bindShieldToggle(shieldHttpsToggle, "httpsUpgradeEnabled", "HTTPS-First");
 bindShieldToggle(shieldGpcToggle, "gpcHeadersEnabled", "Sec-GPC & Cabeçalhos 3P");
 bindShieldToggle(shieldFpToggle, "fingerprintShieldEnabled", "Anti-Fingerprinting");
 bindShieldToggle(shieldSandboxToggle, "disablePrivacySandbox", "Bloqueio Privacy Sandbox");
+
+remoteSyncBtn?.addEventListener("click", async () => {
+  remoteSyncBtn.disabled = true;
+  try {
+    const res = await sendMessage({ type: "SYNC_REMOTE_QUICKFIXES", force: true });
+    await refresh();
+    if (res?.lastError) {
+      showToast(`Falha na sincronização: ${res.lastError}`);
+    } else {
+      showToast("Quick Fixes remotos sincronizados.");
+    }
+  } catch (err) {
+    showToast(err.message);
+  } finally {
+    remoteSyncBtn.disabled = false;
+  }
+});
 
 refresh().catch((err) => showToast(err.message));

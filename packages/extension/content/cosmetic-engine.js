@@ -4,11 +4,46 @@
 
   const DOMAIN = location.hostname.toLowerCase();
   const STYLE_ID = "pro-blocker-cosmetic-style";
+  const COOKIE_STYLE_ID = "pro-blocker-cookie-css";
+  const COOKIE_BANNER_SELECTORS = [
+    "#cookie-banner-lgpd",
+    ".cookie-banner-lgpd",
+    "#onetrust-consent-sdk",
+    "#onetrust-banner-sdk",
+    ".onetrust-pc-dark-filter",
+    "#CybotCookiebotDialog",
+    "#CybotCookiebotDialogBodyUnderlay",
+    "#didomi-host",
+    "#didomi-popup",
+    ".didomi-popup-backdrop",
+    ".qc-cmp2-container",
+    ".cky-consent-container",
+    ".cky-overlay",
+    "#usercentrics-root",
+    "#adopt-controller-button",
+    ".adopt-banner",
+    "#cmplz-cookiebanner-container",
+    "#cookie-notice",
+    "#cookie-law-info-bar",
+    ".cli-modal-backdrop",
+    'div[id^="sp_message_container_"]',
+    ".fc-consent-root",
+    "#truste-consent-track",
+    ".osano-cm-window",
+    "#iubenda-cs-banner",
+    ".lgpd-banner",
+    "#lgpd-cookie-banner",
+    ".banner-lgpd",
+  ];
+  const COOKIE_SCROLL_CHECK_SELECTOR = COOKIE_BANNER_SELECTORS.join(", ");
+
   let isPaused = false;
   let scriptletsEnabled = true;
   let cosmeticsEnabled = true;
   let antiPopunderEnabled = true;
   let overlaySweeperEnabled = true;
+  let cookieBannerHideEnabled = true;
+  let cookiesRulesetEnabled = true;
   let twitchGuardEnabled = true;
   let youtubeGuardEnabled = true;
   let autoCleanCopyEnabled = true;
@@ -35,6 +70,7 @@
       isPaused || !cosmeticsEnabled ? [] : activeSelectors
     );
     try {
+      sessionStorage.setItem("__pb_profile", effectiveProfile);
       sessionStorage.setItem(
         "__pb_scriptlets_off",
         isPaused || !scriptletsEnabled ? "1" : "0"
@@ -52,20 +88,57 @@
     try {
       const htmlStyle = window.getComputedStyle(document.documentElement);
       const bodyStyle = document.body ? window.getComputedStyle(document.body) : null;
-      const htmlLocked = htmlStyle.overflow === "hidden" || htmlStyle.overflowY === "hidden";
+      const htmlLocked =
+        htmlStyle.overflow === "hidden" ||
+        htmlStyle.overflow === "clip" ||
+        htmlStyle.overflowY === "hidden" ||
+        htmlStyle.overflowY === "clip" ||
+        htmlStyle.position === "fixed" ||
+        htmlStyle.touchAction === "none";
       const bodyLocked = Boolean(
         bodyStyle &&
           (bodyStyle.overflow === "hidden" ||
+            bodyStyle.overflow === "clip" ||
             bodyStyle.overflowY === "hidden" ||
-            bodyStyle.position === "fixed")
+            bodyStyle.overflowY === "clip" ||
+            bodyStyle.position === "fixed" ||
+            bodyStyle.touchAction === "none")
       );
       if (htmlLocked) {
-        document.documentElement.style.setProperty("overflow", "auto", "important");
+        if (
+          htmlStyle.overflow === "hidden" ||
+          htmlStyle.overflow === "clip" ||
+          htmlStyle.overflowY === "hidden" ||
+          htmlStyle.overflowY === "clip"
+        ) {
+          document.documentElement.style.setProperty("overflow-y", "auto", "important");
+        }
+        if (htmlStyle.position === "fixed") {
+          document.documentElement.style.setProperty("position", "static", "important");
+          document.documentElement.style.setProperty("height", "auto", "important");
+          document.documentElement.style.setProperty("max-height", "none", "important");
+        }
+        if (htmlStyle.touchAction === "none") {
+          document.documentElement.style.setProperty("touch-action", "auto", "important");
+        }
       }
       if (bodyLocked && document.body) {
-        document.body.style.setProperty("overflow", "auto", "important");
-        if (bodyStyle?.position === "fixed") {
+        if (
+          bodyStyle.overflow === "hidden" ||
+          bodyStyle.overflow === "clip" ||
+          bodyStyle.overflowY === "hidden" ||
+          bodyStyle.overflowY === "clip"
+        ) {
+          document.body.style.setProperty("overflow", "visible", "important");
+        }
+        if (bodyStyle.position === "fixed") {
           document.body.style.setProperty("position", "static", "important");
+          document.body.style.setProperty("top", "auto", "important");
+          document.body.style.setProperty("height", "auto", "important");
+          document.body.style.setProperty("max-height", "none", "important");
+        }
+        if (bodyStyle.touchAction === "none") {
+          document.body.style.setProperty("touch-action", "auto", "important");
         }
       }
     } catch {
@@ -75,6 +148,7 @@
 
   function neutralizeMatchedElements() {
     if (isPaused || !cosmeticsEnabled || activeSelectors.length === 0) return;
+    let removedAny = false;
     for (const sel of activeSelectors) {
       try {
         const matches = document.querySelectorAll(sel);
@@ -88,10 +162,14 @@
             if (dlg instanceof HTMLDialogElement) dlg.close();
           }
           el.remove();
+          removedAny = true;
         }
       } catch {
         // Ignore invalid user selector
       }
+    }
+    if (removedAny) {
+      unlockPageScrollIfStuck();
     }
   }
 
@@ -119,6 +197,56 @@
     neutralizeMatchedElements();
   }
 
+  function applyCookieBannerCss() {
+    const existing = document.getElementById(COOKIE_STYLE_ID);
+    const shouldHide =
+      !isPaused &&
+      cookieBannerHideEnabled &&
+      cookiesRulesetEnabled &&
+      effectiveProfile !== "safe";
+
+    if (!shouldHide) {
+      existing?.remove();
+      return;
+    }
+
+    if (!existing) {
+      const styleEl = document.createElement("style");
+      styleEl.id = COOKIE_STYLE_ID;
+      styleEl.textContent = COOKIE_BANNER_SELECTORS.map(
+        (sel) =>
+          `${sel}, ${sel}::backdrop { display: none !important; visibility: hidden !important; pointer-events: none !important; }`
+      ).join("\n");
+      (document.head || document.documentElement)?.appendChild(styleEl);
+    }
+
+    try {
+      if (document.querySelector(COOKIE_SCROLL_CHECK_SELECTOR)) {
+        unlockPageScrollIfStuck();
+      }
+    } catch {
+      // Ignore query errors before DOM ready
+    }
+  }
+
+  function isCrossOriginAnchor(anchorEl) {
+    if (!(anchorEl instanceof HTMLAnchorElement)) return false;
+    const rawHref = (anchorEl.getAttribute("href") || anchorEl.href || "").trim();
+    if (!rawHref) return false;
+    try {
+      const target = new URL(rawHref, location.href);
+      if (target.protocol !== "http:" && target.protocol !== "https:") return false;
+      const hostA = target.hostname.toLowerCase();
+      const hostB = location.hostname.toLowerCase();
+      if (hostA === hostB) return false;
+      const baseA = hostA.split(".").slice(-2).join(".");
+      const baseB = hostB.split(".").slice(-2).join(".");
+      return baseA !== baseB;
+    } catch {
+      return false;
+    }
+  }
+
   function isClickJackOverlay(el) {
     if (!(el instanceof HTMLElement)) return false;
     if (el.id === "pro-blocker-picker-host" || el.dataset?.proBlockerUi) return false;
@@ -132,20 +260,37 @@
     if (style.position !== "fixed" && style.position !== "absolute") return false;
 
     const zIndex = Number.parseInt(style.zIndex, 10);
-    if (!Number.isFinite(zIndex) || zIndex < 9999) return false;
+    if (!Number.isFinite(zIndex)) return false;
+
+    const textLen = (el.textContent || "").trim().length;
+    const opacity = Number.parseFloat(style.opacity);
+    const isTransparent =
+      (Number.isFinite(opacity) && opacity <= 0.05) ||
+      style.backgroundColor === "rgba(0, 0, 0, 0)" ||
+      style.backgroundColor === "transparent";
+
+    if (
+      tag === "A" &&
+      zIndex >= 100 &&
+      el.target &&
+      el.target.toLowerCase() !== "_self" &&
+      isCrossOriginAnchor(el) &&
+      textLen === 0 &&
+      !el.querySelector("img, svg, picture, canvas, video, i") &&
+      isTransparent
+    ) {
+      return true;
+    }
+
+    if (zIndex < 999) return false;
 
     const rect = el.getBoundingClientRect();
     const coversViewport =
-      rect.width >= window.innerWidth * 0.72 &&
-      rect.height >= window.innerHeight * 0.72;
+      rect.width >= window.innerWidth * 0.65 &&
+      rect.height >= window.innerHeight * 0.65;
     if (!coversViewport) return false;
 
     if (el.querySelector("video, input, form, [role='dialog']")) return false;
-    const textLen = (el.textContent || "").trim().length;
-    const isTransparent =
-      style.opacity === "0" ||
-      style.backgroundColor === "rgba(0, 0, 0, 0)" ||
-      style.backgroundColor === "transparent";
 
     return (isTransparent && textLen < 20) || (tag === "A" && textLen === 0);
   }
@@ -278,6 +423,7 @@
 
   // Top-Layer <dialog> Interactive Element Picker & Zapper (DevTools / uBlock style)
   let activeToolCleanup = null;
+  let activeToolEscape = null;
 
   function describeElementShort(el) {
     if (!(el instanceof Element)) return "";
@@ -302,6 +448,7 @@
     host.id = "pro-blocker-picker-host";
     host.dataset.proBlockerUi = "1";
     host.setAttribute("popover", "manual");
+    host.tabIndex = -1;
     host.style.cssText =
       "position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;" +
       "margin:0;padding:0;border:none;background:transparent;overflow:visible;" +
@@ -320,7 +467,7 @@
     previewHideStyle.id = "pro-blocker-picker-preview-hide";
     (document.head || document.documentElement).appendChild(previewHideStyle);
 
-    const shadow = host.attachShadow({ mode: "closed" });
+    const shadow = host.attachShadow({ mode: "closed", delegatesFocus: true });
     shadow.innerHTML = `
       <style>
         * { box-sizing: border-box; }
@@ -525,7 +672,7 @@
         <span class="tip-tag" id="tip-tag"></span>
         <span class="tip-size" id="tip-size"></span>
       </div>
-      <div class="panel" id="panel">
+      <div class="panel" id="panel" tabindex="-1">
         <div class="panel-head">
           <div class="head-left">
             <span class="badge">${isPicker ? "Selecionar elemento" : "Zapper rápido"}</span>
@@ -572,6 +719,24 @@
       }
     }
 
+    const panel = shadow.getElementById("panel");
+    const focusPicker = () => {
+      try {
+        window.focus();
+        host.focus({ preventScroll: true });
+        panel?.focus({ preventScroll: true });
+      } catch {
+        // Ignore focus errors in restricted frames
+      }
+    };
+    focusPicker();
+    const focusTimers = [80, 250, 500].map((delay) =>
+      setTimeout(() => {
+        if (!locked && !document.hasFocus()) {
+          focusPicker();
+        }
+      }, delay)
+    );
     const matchesLayer = shadow.getElementById("matches-layer");
     const hl = shadow.getElementById("hl");
     const tip = shadow.getElementById("tip");
@@ -596,6 +761,7 @@
     let previewHidden = false;
     let hoveredEl = null;
     let selectedEl = null;
+    let lastMoveFocusAt = 0;
     const childHistory = [];
     const zappedStack = [];
 
@@ -749,14 +915,26 @@
       hint.classList.remove("hidden");
       statusPill.textContent = "Passe o mouse";
       statusPill.classList.remove("has-hits");
+      hl.style.display = "none";
+      tip.style.display = "none";
+      liveTag.textContent = "";
+      focusPicker();
     }
 
     const cleanup = () => {
+      for (const timerId of focusTimers) {
+        clearTimeout(timerId);
+      }
       window.removeEventListener("mousemove", onMove, true);
       window.removeEventListener("pointerdown", onPointerGuard, true);
       window.removeEventListener("mousedown", onPointerGuard, true);
       window.removeEventListener("click", onClick, true);
       window.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+      shadow.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+      window.removeEventListener("message", onFrameCancelMessage);
+      window.removeEventListener("focus", onWindowFocus);
       window.removeEventListener("scroll", onScrollOrResize, true);
       window.removeEventListener("resize", onScrollOrResize, true);
       document.documentElement.classList.remove("pb-picker-cursor");
@@ -770,6 +948,7 @@
       helperStyle.remove();
       previewHideStyle.remove();
       activeToolCleanup = null;
+      activeToolEscape = null;
     };
 
     const commitBlock = () => {
@@ -816,6 +995,13 @@
     };
 
     const onMove = (ev) => {
+      if (!document.hasFocus()) {
+        const now = Date.now();
+        if (now - lastMoveFocusAt > 300) {
+          lastMoveFocusAt = now;
+          focusPicker();
+        }
+      }
       if (locked) return;
       if (isEventInsidePanel(ev)) {
         hl.style.display = "none";
@@ -835,6 +1021,7 @@
 
     const onPointerGuard = (ev) => {
       if (isEventInsidePanel(ev)) return;
+      focusPicker();
       ev.preventDefault();
       ev.stopImmediatePropagation();
     };
@@ -877,16 +1064,62 @@
       selectElementForPicker(target);
     };
 
-    const onKeyDown = (ev) => {
-      if (ev.key === "Escape") {
-        ev.preventDefault();
+    const isEscapeEvent = (ev) =>
+      ev.key === "Escape" || ev.code === "Escape" || ev.keyCode === 27;
+
+    let escapeHandledOnKeyDown = false;
+    let lastEscapeAt = 0;
+
+    const handleEscape = () => {
+      const now = Date.now();
+      if (now - lastEscapeAt < 80) return;
+      lastEscapeAt = now;
+      if (isPicker && locked) {
+        unlockToHover();
+      } else {
         cleanup();
+      }
+    };
+
+    const onKeyDown = (ev) => {
+      if (isEscapeEvent(ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        if (ev.repeat) return;
+        escapeHandledOnKeyDown = true;
+        handleEscape();
       } else if (ev.key === "Enter" && locked && document.activeElement !== cancelBtn) {
         ev.preventDefault();
         commitBlock();
       } else if (!isPicker && (ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") {
         ev.preventDefault();
         undoLastZap();
+      }
+    };
+
+    const onKeyUp = (ev) => {
+      if (isEscapeEvent(ev)) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        if (escapeHandledOnKeyDown) {
+          escapeHandledOnKeyDown = false;
+          return;
+        }
+        handleEscape();
+      }
+    };
+
+    const onFrameCancelMessage = (ev) => {
+      if (ev.data?.__proBlockerCancelTool === true) {
+        handleEscape();
+      }
+    };
+
+    const onWindowFocus = () => {
+      if (!locked) {
+        focusPicker();
       }
     };
 
@@ -930,9 +1163,15 @@
     window.addEventListener("mousedown", onPointerGuard, true);
     window.addEventListener("click", onClick, true);
     window.addEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    shadow.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    window.addEventListener("message", onFrameCancelMessage);
+    window.addEventListener("focus", onWindowFocus);
     window.addEventListener("scroll", onScrollOrResize, true);
     window.addEventListener("resize", onScrollOrResize, true);
     activeToolCleanup = cleanup;
+    activeToolEscape = handleEscape;
   }
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -946,12 +1185,41 @@
       sendResponse({ ok: true });
       return false;
     }
+    if (message?.type === "STOP_INTERACTIVE_TOOL") {
+      (activeToolEscape ?? activeToolCleanup)?.();
+      sendResponse({ ok: true });
+      return false;
+    }
     if (message?.type === "REFRESH_COSMETICS") {
       initCosmetics().then(() => sendResponse({ ok: true }));
       return true;
     }
     return false;
   });
+
+  if (window !== window.top) {
+    window.addEventListener(
+      "keydown",
+      (ev) => {
+        if ((ev.key === "Escape" || ev.code === "Escape" || ev.keyCode === 27) && !ev.repeat) {
+          try {
+            window.top?.postMessage({ __proBlockerCancelTool: true }, "*");
+          } catch {
+            // Ignore cross-origin frame postMessage issues
+          }
+          try {
+            chrome.runtime.sendMessage(
+              { type: "CANCEL_INTERACTIVE_TOOL" },
+              () => void chrome.runtime.lastError
+            );
+          } catch {
+            // Ignore extension messaging issues in detached subframes
+          }
+        }
+      },
+      true
+    );
+  }
 
   function cleanShareUrlIfMatched(rawText) {
     if (!rawText || /\s/.test(rawText)) return null;
@@ -1009,6 +1277,39 @@
     ev.preventDefault();
   });
 
+  window.addEventListener("pro-blocker:trusted-link", (ev) => {
+    if (isPaused || effectiveProfile !== "strict") return;
+    const host = ev?.detail?.host;
+    if (!host) return;
+    try {
+      chrome.runtime.sendMessage(
+        { type: "RECORD_TRUSTED_LINK", host: String(host) },
+        () => void chrome.runtime.lastError
+      );
+    } catch {
+      // Ignore messaging failures in detached frames
+    }
+  });
+
+  window.addEventListener("pro-blocker:runtime-block", (ev) => {
+    if (isPaused) return;
+    const detail = ev?.detail;
+    if (!detail || typeof detail !== "object") return;
+    try {
+      chrome.runtime.sendMessage(
+        {
+          type: "RECORD_RUNTIME_BLOCK",
+          kind: String(detail.kind || "popup"),
+          url: String(detail.url || location.href),
+          host: String(detail.host || DOMAIN),
+        },
+        () => void chrome.runtime.lastError
+      );
+    } catch {
+      // Ignore messaging failures in detached frames
+    }
+  });
+
   async function initCosmetics() {
     if (!DOMAIN) return;
     try {
@@ -1016,6 +1317,7 @@
         "whitelistedDomains",
         "customCosmeticRules",
         "antiPopunderDisabledDomains",
+        "enabledRulesets",
         "twitchGuardEnabled",
         "youtubeGuardEnabled",
         "autoCleanCopyEnabled",
@@ -1026,10 +1328,12 @@
 
       isPaused = Boolean(whitelist[DOMAIN]);
       antiPopunderEnabled = !antiPopDisabled[DOMAIN];
+      cookiesRulesetEnabled = local.enabledRulesets?.ruleset_cookies !== false;
       twitchGuardEnabled = local.twitchGuardEnabled !== false;
       youtubeGuardEnabled = local.youtubeGuardEnabled !== false;
       autoCleanCopyEnabled = local.autoCleanCopyEnabled !== false;
       applyCosmeticCss(cosmeticMap[DOMAIN] ?? []);
+      applyCookieBannerCss();
 
       if (!isPaused && antiPopunderEnabled && overlaySweeperEnabled) {
         sweepOverlays();
@@ -1054,6 +1358,12 @@
         if (cfg.overlaySweeperEnabled !== undefined) {
           overlaySweeperEnabled = Boolean(cfg.overlaySweeperEnabled);
         }
+        if (cfg.cookieBannerHide !== undefined) {
+          cookieBannerHideEnabled = Boolean(cfg.cookieBannerHide);
+        }
+        if (cfg.cookiesRulesetEnabled !== undefined) {
+          cookiesRulesetEnabled = Boolean(cfg.cookiesRulesetEnabled);
+        }
         if (cfg.twitchGuardEnabled !== undefined) {
           twitchGuardEnabled = Boolean(cfg.twitchGuardEnabled);
         }
@@ -1070,8 +1380,33 @@
           fingerprintShieldEnabled = Boolean(cfg.fingerprintShieldEnabled);
         }
         applyCosmeticCss(cfg.selectors ?? []);
+        applyCookieBannerCss();
         if (!isPaused && antiPopunderEnabled && overlaySweeperEnabled) {
           sweepOverlays();
+        }
+        const remoteRules = cfg.remoteSiteRules;
+        if (
+          remoteRules &&
+          (Array.isArray(remoteRules.s) && remoteRules.s.length > 0 ||
+            Array.isArray(remoteRules.c) && remoteRules.c.length > 0)
+        ) {
+          try {
+            sessionStorage.setItem(
+              "__pb_remote_rules",
+              JSON.stringify({ host: DOMAIN, ...remoteRules })
+            );
+          } catch {
+            // Ignore restricted storage frames
+          }
+          try {
+            window.dispatchEvent(
+              new CustomEvent("pro-blocker:remote-rules", {
+                detail: remoteRules,
+              })
+            );
+          } catch {
+            // Ignore dispatch issues
+          }
         }
       }
     );

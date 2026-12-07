@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-07T23:07:03.411Z",
+  "popupDomains": [
+    "aarems.org",
+    "acscdn.com",
+    "directyp.org",
+    "go.rmhfrtnd.com",
+    "go.xlirdr.com",
+    "highperformanceformat.com",
+    "nresystems.com",
+    "onclkds.com",
+    "pemsrv.com",
+    "popads.net",
+    "popcash.net",
+    "profitablegatecpm.com",
+    "realsrv.com",
+    "tsyndicate.com",
+    "wkbc21.com",
+    "wkbc42.com"
+  ],
+  "siteRules": {
+    "exact": {},
+    "wildcard": [
+      {
+        "p": "redecanais",
+        "s": [
+          [
+            "set-cookie",
+            "adsCompleted",
+            "1"
+          ],
+          [
+            "set-cookie",
+            "modalVisited",
+            "true"
+          ],
+          [
+            "set-local-storage-item",
+            "finalReloadDone",
+            "1"
+          ],
+          [
+            "set-session-storage-item",
+            "finalReloadDone",
+            "1"
+          ],
+          [
+            "set-constant",
+            "adClickCount",
+            "0"
+          ],
+          [
+            "set-constant",
+            "close",
+            "undefined"
+          ],
+          [
+            "set-constant",
+            "DisableDevtool",
+            "undefined"
+          ],
+          [
+            "aopr",
+            "ConsoleBan"
+          ],
+          [
+            "aopr",
+            "disableDevtool"
+          ],
+          [
+            "prevent-fetch",
+            "mode:no-cors"
+          ],
+          [
+            "prevent-fetch",
+            "/ads-gate\\.php/"
+          ],
+          [
+            "prevent-setTimeout",
+            "_0x",
+            "500"
+          ],
+          [
+            "aeld",
+            "/contextmenu|keydown/"
+          ],
+          [
+            "aeld",
+            "wheel",
+            "preventDefault"
+          ],
+          [
+            "remove-attr",
+            "href",
+            "a[href]#clickfakeplayer"
+          ],
+          [
+            "nowoif",
+            "/redirect\\.api|ads-gate|\\/iptv\\//i"
+          ]
+        ],
+        "c": [
+          "#rc-ad-dialog",
+          "dialog.rc-ad-dlg",
+          ".rc-ad-dlg",
+          "dialog:has(.rc-ad-abrir)",
+          "dialog:has(.rc-pg)",
+          "#rcFitaInstant",
+          ".rc-modal-ui",
+          ".swal2-container",
+          ".swal2-popup",
+          ".pm-ads-banner",
+          "#player { display: block !important; }",
+          "html { overflow-y: auto !important; height: auto !important; }",
+          "body { overflow: visible !important; height: auto !important; position: static !important; }"
+        ]
+      },
+      {
+        "p": "redecanaistv",
+        "s": [
+          [
+            "set-cookie",
+            "adsCompleted",
+            "1"
+          ],
+          [
+            "set-cookie",
+            "modalVisited",
+            "true"
+          ],
+          [
+            "set-local-storage-item",
+            "finalReloadDone",
+            "1"
+          ],
+          [
+            "set-session-storage-item",
+            "finalReloadDone",
+            "1"
+          ],
+          [
+            "set-constant",
+            "adClickCount",
+            "0"
+          ],
+          [
+            "set-constant",
+            "close",
+            "undefined"
+          ],
+          [
+            "set-constant",
+            "DisableDevtool",
+            "undefined"
+          ],
+          [
+            "aopr",
+            "ConsoleBan"
+          ],
+          [
+            "aopr",
+            "disableDevtool"
+          ],
+          [
+            "prevent-fetch",
+            "mode:no-cors"
+          ],
+          [
+            "prevent-fetch",
+            "/ads-gate\\.php/"
+          ],
+          [
+            "prevent-setTimeout",
+            "_0x",
+            "500"
+          ],
+          [
+            "aeld",
+            "/contextmenu|keydown/"
+          ],
+          [
+            "aeld",
+            "wheel",
+            "preventDefault"
+          ],
+          [
+            "remove-attr",
+            "href",
+            "a[href]#clickfakeplayer"
+          ],
+          [
+            "nowoif",
+            "/redirect\\.api|ads-gate|\\/iptv\\//i"
+          ]
+        ],
+        "c": [
+          "#rc-ad-dialog",
+          "dialog.rc-ad-dlg",
+          ".rc-ad-dlg",
+          "dialog:has(.rc-ad-abrir)",
+          "dialog:has(.rc-pg)",
+          "#rcFitaInstant",
+          ".rc-modal-ui",
+          ".swal2-container",
+          ".swal2-popup",
+          ".pm-ads-banner",
+          "#player { display: block !important; }",
+          "html { overflow-y: auto !important; height: auto !important; }",
+          "body { overflow: visible !important; height: auto !important; position: static !important; }"
+        ]
+      }
+    ]
+  },
+  "dnrRules": [
+    {
+      "priority": 10,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "resourceTypes": [
+          "script"
+        ],
+        "urlFilter": "||cdn.jsdelivr.net/npm/disable-devtool@*"
+      }
+    },
+    {
+      "priority": 10,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "domainType": "thirdParty",
+        "urlFilter": "||bvtpk.com^"
+      }
+    },
+    {
+      "priority": 10,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "domainType": "thirdParty",
+        "urlFilter": "||servetraff.com^"
+      }
+    },
+    {
+      "priority": 10,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "domainType": "thirdParty",
+        "urlFilter": "||srv224.com^"
+      }
+    }
+  ]
+}

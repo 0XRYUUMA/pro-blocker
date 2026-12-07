@@ -5,6 +5,7 @@ import {
   applyBrowserPrivacySettings,
   buildHardeningDnrRules,
 } from "./privacy-controller.js";
+import { getCachedRemoteDnrRules } from "./remote-updater.js";
 
 export const RULESET_CATALOG = [
   {
@@ -603,6 +604,8 @@ export async function syncStateOnStartup() {
   const existingDynamic = await chrome.declarativeNetRequest.getDynamicRules();
   const removeRuleIds = existingDynamic.map((r) => r.id);
 
+  const remoteDnrRules = await getCachedRemoteDnrRules();
+
   const addRules = [
     ...Object.entries(whitelist).map(([domain, ruleId]) =>
       buildAllowAllRule(Number(ruleId), domain)
@@ -610,6 +613,7 @@ export async function syncStateOnStartup() {
     ...customNetRules.map((entry) => buildCustomNetworkDnrRule(entry)),
     ...(privacyEnhancementsEnabled ? buildPrivacyEnhancementRules() : []),
     ...buildHardeningDnrRules(privacyShield),
+    ...remoteDnrRules,
   ];
 
   if (removeRuleIds.length > 0 || addRules.length > 0) {

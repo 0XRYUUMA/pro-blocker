@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   allocateAdaptiveRulesetBudgets,
+  buildSiteRulesBundle,
+  compileCosmeticSelectorToCss,
   compileFilterList,
   DNR_PRIORITIES,
+  expandCompiledCssRule,
   parseFilterLine,
   scoreRuleImpact,
   validateDnrRuleset,
@@ -155,5 +158,59 @@ describe("Compilador DNR MV3", () => {
         budgets.large_ads! +
         budgets.large_privacy!
     ).toBeLessThanOrEqual(120000);
+  });
+
+  it("extrai domínios $popup/$popunder, suporta redirect-rule/:prioridade e novos stubs", () => {
+    const rawList = [
+      "||badpop.example^$popup",
+      "||another-pop.org^$popunder,third-party",
+      "@@||safe-pop.example^$popup",
+      "||imasdk.googleapis.com/js/sdkloader/ima3.js$script,redirect=google-ima.js",
+      "||cdn.example.com/fuckadblock.js$script,redirect-rule=fuckadblock.js-3.2.0:5",
+      "||trk.example.com/pixel.js$script,redirect=noopjs:10",
+      "||audio.example.com/ad.mp3$media,redirect=noopmp3-0.1s",
+      "||txt.example.com/track.txt$xhr,redirect=nooptext",
+      "||frm.example.com/ad.html$subdocument,redirect=noop.html",
+    ].join("\n");
+
+    const { dnrRules, popupDomains, report } = compileFilterList(rawList, {
+      rulesetId: "redirects_and_popups",
+    });
+
+    expect(report.validationErrors).toHaveLength(0);
+    expect(popupDomains).toEqual(["another-pop.org", "badpop.example"]);
+    expect(dnrRules).toHaveLength(6);
+
+    const byUrl = new Map(dnrRules.map((r) => [r.condition.urlFilter, r.action.redirect?.extensionPath]));
+    expect(byUrl.get("||imasdk.googleapis.com/js/sdkloader/ima3.js")).toBe(
+      "/resources/google-ima.js"
+    );
+    expect(byUrl.get("||cdn.example.com/fuckadblock.js")).toBe("/resources/fuckadblock.js");
+    expect(byUrl.get("||trk.example.com/pixel.js")).toBe("/resources/noop.js");
+    expect(byUrl.get("||audio.example.com/ad.mp3")).toBe("/resources/noop.mp3");
+    expect(byUrl.get("||txt.example.com/track.txt")).toBe("/resources/noop.txt");
+    expect(byUrl.get("||frm.example.com/ad.html")).toBe("/resources/noop.html");
+  });
+
+  it("gera formato compacto em site-rules-data e suporta novos scriptlets", () => {
+    expect(compileCosmeticSelectorToCss(".ad-banner")).toBe(".ad-banner");
+    expect(expandCompiledCssRule(".ad-banner")).toContain(".ad-banner::backdrop");
+    expect(compileCosmeticSelectorToCss("body:style(overflow: auto !important)")).toBe(
+      "body { overflow: auto !important }"
+    );
+
+    const parsed = compileFilterList(
+      [
+        "example.com##.ad-box",
+        "example.com##+js(abort-current-script, document.write, adcash)",
+        "example.com##+js(abort-on-property-write, aclib)",
+        "example.com##+js(prevent-setInterval, adblock, 1000)",
+        "example.com##+js(json-prune, adPlacements playerAds)",
+      ].join("\n"),
+      { rulesetId: "compact_test" }
+    );
+    const bundle = buildSiteRulesBundle(parsed.cosmeticRules, parsed.scriptletRules);
+    expect(bundle.exact["example.com"]?.c).toEqual([".ad-box"]);
+    expect(bundle.exact["example.com"]?.s?.length).toBe(4);
   });
 });

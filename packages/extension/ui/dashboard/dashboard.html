@@ -12,7 +12,10 @@
         <div class="rail-brand">
           <img src="../../icons/icon-128.png" alt="Pro Blocker" class="rail-logo" />
           <div>
-            <h1 class="rail-title">Pro Blocker</h1>
+            <div class="rail-title-row">
+              <h1 class="rail-title">Pro Blocker</h1>
+              <span id="dashboard-version-badge" class="version-badge">v0.8.0</span>
+            </div>
             <p class="rail-sub">MV3 Engine</p>
           </div>
         </div>
@@ -35,6 +38,11 @@
             <span>Backup & JSON</span>
           </button>
         </nav>
+
+        <footer class="rail-footer">
+          <span>Desenvolvido por</span>
+          <strong>Rafa Designs</strong>
+        </footer>
       </aside>
 
       <main class="content">
@@ -183,6 +191,10 @@
           <div class="card">
             <div class="card-header">
               <h3>Rulesets Compilados (DNR MV3)</h3>
+              <div class="toolbar" style="align-items:center;">
+                <span id="remote-sync-status" class="chip-muted">Quick Fixes: local</span>
+                <button id="remote-sync-btn" class="btn-tonal" type="button">Atualizar Quick Fixes</button>
+              </div>
             </div>
             <div id="dashboard-rulesets" class="list-stack"></div>
           </div>
