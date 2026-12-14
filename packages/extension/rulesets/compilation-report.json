@@ -1,18 +1,18 @@
 [
   {
     "rulesetId": "ruleset_ads",
-    "totalLines": 81200,
-    "networkRulesParsed": 56035,
-    "dnrRulesEmitted": 53076,
+    "totalLines": 81708,
+    "networkRulesParsed": 56512,
+    "dnrRulesEmitted": 53551,
     "regexRulesEmitted": 3,
-    "cosmeticRulesExtracted": 24886,
+    "cosmeticRulesExtracted": 24917,
     "scriptletRulesExtracted": 0,
     "duplicatesRemoved": 0,
     "skipped": {
-      "unsupported_modifier:popup": 2766,
+      "unsupported_modifier:popup": 2767,
       "invalid:RE2_MEMORY_LIMIT_RISK": 16,
       "empty_pattern": 2,
-      "unknown_modifier:rewrite": 7,
+      "unknown_modifier:rewrite": 8,
       "unsupported_modifier:generichide": 167,
       "unsupported_modifier:csp": 1
     },
@@ -21,12 +21,12 @@
   },
   {
     "rulesetId": "ruleset_privacy",
-    "totalLines": 57757,
-    "networkRulesParsed": 56931,
-    "dnrRulesEmitted": 56912,
+    "totalLines": 57844,
+    "networkRulesParsed": 57011,
+    "dnrRulesEmitted": 56992,
     "regexRulesEmitted": 1,
     "cosmeticRulesExtracted": 7,
-    "scriptletRulesExtracted": 39,
+    "scriptletRulesExtracted": 45,
     "duplicatesRemoved": 5,
     "skipped": {
       "empty_pattern": 1,
@@ -64,8 +64,8 @@
     "networkRulesParsed": 1714,
     "dnrRulesEmitted": 1162,
     "regexRulesEmitted": 12,
-    "cosmeticRulesExtracted": 1815,
-    "scriptletRulesExtracted": 2357,
+    "cosmeticRulesExtracted": 1816,
+    "scriptletRulesExtracted": 2356,
     "duplicatesRemoved": 2,
     "skipped": {
       "unsupported_modifier:replace": 12,
@@ -90,17 +90,17 @@
   },
   {
     "rulesetId": "ruleset_quickfixes",
-    "totalLines": 584,
-    "networkRulesParsed": 107,
-    "dnrRulesEmitted": 66,
+    "totalLines": 672,
+    "networkRulesParsed": 132,
+    "dnrRulesEmitted": 88,
     "regexRulesEmitted": 2,
-    "cosmeticRulesExtracted": 90,
-    "scriptletRulesExtracted": 169,
+    "cosmeticRulesExtracted": 112,
+    "scriptletRulesExtracted": 205,
     "duplicatesRemoved": 0,
     "skipped": {
-      "unsupported_modifier:replace": 13,
+      "unsupported_modifier:replace": 14,
       "unknown_modifier:method": 2,
-      "unsupported_modifier:badfilter": 4,
+      "unsupported_modifier:badfilter": 5,
       "unsupported_modifier:denyallow": 3,
       "invalid:RE2_MEMORY_LIMIT_RISK": 5,
       "invalid:RE2_INCOMPATIBLE_REGEX": 1,
@@ -110,7 +110,8 @@
       "unknown_modifier:header": 1,
       "unknown_modifier:strict3p": 1,
       "unknown_modifier:all": 1,
-      "unknown_modifier:uritransform": 4
+      "unknown_modifier:uritransform": 4,
+      "unknown_modifier://s": 1
     },
     "validationErrors": [],
     "validationWarnings": []

@@ -53,7 +53,7 @@
     "condition": {
       "domainType": "thirdParty",
       "initiatorDomains": [
-        "loritrainingstate.com"
+        "juliaeachsomeone.com"
       ],
       "resourceTypes": [
         "script"
@@ -994,6 +994,308 @@
   },
   {
     "id": 62,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "excludedResourceTypes": [
+        "main_frame",
+        "ping"
+      ],
+      "urlFilter": "||intercelestial.com^"
+    }
+  },
+  {
+    "id": 63,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "excludedResourceTypes": [
+        "main_frame"
+      ],
+      "urlFilter": "||pahe.plus^"
+    }
+  },
+  {
+    "id": 64,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "script"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/js/script.min.js?ver=6.6.3|"
+    }
+  },
+  {
+    "id": 65,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "script"
+      ],
+      "urlFilter": "||pahe.plus/build/js/dashboard.min.js?ver=6.6.3|"
+    }
+  },
+  {
+    "id": 66,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "urlFilter": "||pahe.plus/links/go|"
+    }
+  },
+  {
+    "id": 67,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "stylesheet"
+      ],
+      "urlFilter": "||intercelestial.com/wp-content/themes/sore/main.css?ver=8.4.2|"
+    }
+  },
+  {
+    "id": 68,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "stylesheet"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/css/styles.min.css?ver=6.6.3|"
+    }
+  },
+  {
+    "id": 69,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "stylesheet"
+      ],
+      "urlFilter": "||pahe.plus/build/css/dashboard.min.css?ver=6.6.3|"
+    }
+  },
+  {
+    "id": 70,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/favicon.ico|"
+    }
+  },
+  {
+    "id": 71,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/footer.jpg|"
+    }
+  },
+  {
+    "id": 72,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/header.jpg|"
+    }
+  },
+  {
+    "id": 73,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/assets/methods/paypal.png|"
+    }
+  },
+  {
+    "id": 74,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/assets/methods/webmoney.png|"
+    }
+  },
+  {
+    "id": 75,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/img/right-arrow.png|"
+    }
+  },
+  {
+    "id": 76,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/world-map.png|"
+    }
+  },
+  {
+    "id": 77,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/chart.png|"
+    }
+  },
+  {
+    "id": 78,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/spritesheet.png|"
+    }
+  },
+  {
+    "id": 79,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "domainType": "firstParty",
+      "resourceTypes": [
+        "image"
+      ],
+      "urlFilter": "||pahe.plus/cloud_theme/build/img/cloud.png|"
+    }
+  },
+  {
+    "id": 80,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "$script,1p,replace=/(?:(?<=([\\w\\x24]+)=[\\w\\x24]+\\[[\\w\\x24]+\\];[\\w\\x24]+\\[[\\w\\x24]+\\]=!!\\[\\];)(?=if\\(\\1\\)return;)|(?=if\\([\\w\\x24]+\\[([\\w\\x24]+)\\]\\)return;[\\w\\x24]+\\[\\2\\]=!!\\[\\],))/return 1;/g,domain=clksz.com|srnky.com|intercelestial.com|pahe.plus|aii.sh|lnbzi.com|tpi.li|oii.la"
+    }
+  },
+  {
+    "id": 81,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "*$csp=script-src 'self' 'unsafe-inline' *,domain=intercelestial.com|pahe.plus"
+    }
+  },
+  {
+    "id": 82,
+    "priority": 50,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "initiatorDomains": [
+        "aii.sh",
+        "lnbzi.com",
+        "clksz.com",
+        "tpi.li",
+        "oii.la",
+        "srnky.com"
+      ],
+      "resourceTypes": [
+        "xmlhttprequest"
+      ],
+      "urlFilter": ".js"
+    }
+  },
+  {
+    "id": 83,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "$script,1p,replace=/function\\s*\\(\\s*\\)\\s*\\{\\s*\\(function\\s*\\(\\s*\\)\\s*\\{\\s*var/function(){return;(function(){return; var/g,domain=clksz.com|srnky.com|intercelestial.com|pahe.plus|aii.sh|lnbzi.com|tpi.li|oii.la"
+    }
+  },
+  {
+    "id": 84,
     "priority": 10,
     "action": {
       "type": "block"
@@ -1006,7 +1308,7 @@
     }
   },
   {
-    "id": 63,
+    "id": 85,
     "priority": 10,
     "action": {
       "type": "block"
@@ -1017,7 +1319,7 @@
     }
   },
   {
-    "id": 64,
+    "id": 86,
     "priority": 10,
     "action": {
       "type": "block"
@@ -1028,7 +1330,7 @@
     }
   },
   {
-    "id": 65,
+    "id": 87,
     "priority": 10,
     "action": {
       "type": "block"
@@ -1057,6 +1359,6 @@
       ],
       "urlFilter": "||amazon-adsystem.com/x/px/TWILIGHT_BLOCKER_PROBE"
     },
-    "id": 66
+    "id": 88
   }
 ]
