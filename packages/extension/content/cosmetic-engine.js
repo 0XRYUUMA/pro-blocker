@@ -256,13 +256,16 @@
       return false;
     }
 
+    const textLen = (el.textContent || "").trim().length;
+    if (textLen >= 20) return false;
+    if (el.querySelector("video, input, form, [role='dialog']")) return false;
+
     const style = window.getComputedStyle(el);
     if (style.position !== "fixed" && style.position !== "absolute") return false;
 
     const zIndex = Number.parseInt(style.zIndex, 10);
     if (!Number.isFinite(zIndex)) return false;
 
-    const textLen = (el.textContent || "").trim().length;
     const opacity = Number.parseFloat(style.opacity);
     const isTransparent =
       (Number.isFinite(opacity) && opacity <= 0.05) ||
@@ -290,8 +293,6 @@
       rect.height >= window.innerHeight * 0.65;
     if (!coversViewport) return false;
 
-    if (el.querySelector("video, input, form, [role='dialog']")) return false;
-
     return (isTransparent && textLen < 20) || (tag === "A" && textLen === 0);
   }
 
@@ -306,7 +307,22 @@
   }
 
   let sweepTimer = null;
+  let sweepWaitingForDcl = false;
   function scheduleSweep() {
+    if (document.readyState === "loading") {
+      if (!sweepWaitingForDcl) {
+        sweepWaitingForDcl = true;
+        document.addEventListener(
+          "DOMContentLoaded",
+          () => {
+            sweepWaitingForDcl = false;
+            scheduleSweep();
+          },
+          { once: true }
+        );
+      }
+      return;
+    }
     if (sweepTimer) return;
     sweepTimer = setTimeout(() => {
       sweepTimer = null;

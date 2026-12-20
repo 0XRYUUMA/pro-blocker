@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07T23:07:03.411Z",
+  "updatedAt": "2026-12-20T12:18:19.497Z",
   "popupDomains": [
     "aarems.org",
     "acscdn.com",
@@ -20,7 +20,54 @@
     "wkbc42.com"
   ],
   "siteRules": {
-    "exact": {},
+    "exact": {
+      "valor.globo.com": {
+        "c": [
+          "glb-ad",
+          ".banner-fix-cls",
+          "[id^=\"pub-\"]",
+          "[id^=\"banner_\"]",
+          ".publicidade",
+          "[class*=\"publicidade\"]",
+          "[data-ad-unit]",
+          ".ad-unit",
+          ".ad-container",
+          ".glb-ad",
+          "div[id^=\"taboola-\"]",
+          ".OUTBRAIN",
+          ".pirulito__container",
+          ".tbl-feed-container",
+          ".trc_related_container",
+          ".taboola-connect-placement",
+          ".mobiliarioAdblock",
+          "#onesignal-slidedown-container",
+          "#cookie-banner-lgpd"
+        ]
+      },
+      "globo.com": {
+        "c": [
+          "glb-ad",
+          ".banner-fix-cls",
+          "[id^=\"pub-\"]",
+          "[id^=\"banner_\"]",
+          ".publicidade",
+          "[class*=\"publicidade\"]",
+          "[data-ad-unit]",
+          ".ad-unit",
+          ".ad-container",
+          ".glb-ad",
+          "div[id^=\"taboola-\"]",
+          ".OUTBRAIN",
+          ".pirulito__container",
+          ".tbl-feed-container",
+          ".trc_related_container",
+          ".taboola-connect-placement",
+          ".mobiliarioAdblock",
+          "#onesignal-slidedown-container",
+          "#cookie-banner-lgpd"
+        ]
+      }
+    },
     "wildcard": [
       {
         "p": "redecanais",
@@ -253,6 +300,43 @@
       "condition": {
         "domainType": "thirdParty",
         "urlFilter": "||srv224.com^"
+      }
+    },
+    {
+      "priority": 1,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "urlFilter": "||ads-library.globo.com^"
+      }
+    },
+    {
+      "priority": 1,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "urlFilter": "||ads-library.edglobo.com.br^"
+      }
+    },
+    {
+      "priority": 10,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "domainType": "thirdParty",
+        "urlFilter": "||cdn.taboola-display.com^"
+      }
+    },
+    {
+      "priority": 1,
+      "action": {
+        "type": "block"
+      },
+      "condition": {
+        "urlFilter": "||s3.glbimg.com/*/ads/*"
       }
     }
   ]

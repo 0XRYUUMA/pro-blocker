@@ -1039,6 +1039,47 @@
     }
   },
   {
+    "id": 66,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||ads-library.globo.com^"
+    }
+  },
+  {
+    "id": 67,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||ads-library.edglobo.com.br^"
+    }
+  },
+  {
+    "id": 68,
+    "priority": 10,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "domainType": "thirdParty",
+      "urlFilter": "||cdn.taboola-display.com^"
+    }
+  },
+  {
+    "id": 69,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||s3.glbimg.com/*/ads/*"
+    }
+  },
+  {
     "priority": 50,
     "action": {
       "type": "redirect",
@@ -1057,6 +1098,6 @@
       ],
       "urlFilter": "||amazon-adsystem.com/x/px/TWILIGHT_BLOCKER_PROBE"
     },
-    "id": 66
+    "id": 70
   }
 ]

@@ -20,6 +20,7 @@ import {
   REMOTE_DNR_RULE_ID_BASE,
   buildRemoteDnrRules,
   matchRemoteSiteRules,
+  syncRemoteQuickfixes,
   validateRemoteQuickfixesPayload,
 } from "../../extension/background/remote-updater.js";
 
@@ -481,6 +482,11 @@ describe("Extension Assets Sanity", () => {
     expect(matched.c).toContain(".rc-ad-dlg");
     expect(matched.s.some((s) => s[0] === "nowoif")).toBe(true);
 
+    const globoMatched = matchRemoteSiteRules(validated, "valor.globo.com");
+    expect(globoMatched.c).toContain(".banner-fix-cls");
+    expect(globoMatched.c).toContain("glb-ad");
+    expect(globoMatched.c).toContain('[data-ad-unit]');
+
     // Invalid schemaVersion
     expect(validateRemoteQuickfixesPayload({ schemaVersion: 2 })).toBeNull();
 
@@ -522,6 +528,64 @@ describe("Extension Assets Sanity", () => {
     ]);
     expect(hostile?.dnrRules).toHaveLength(1);
     expect(hostile?.dnrRules[0]?.condition.urlFilter).toBe("||tracker.example^");
+  });
+
+  it("usa fallback local de rulesets/remote-quickfixes.json quando o remoto retorna HTTP 404", async () => {
+    const bundledRaw = JSON.parse(
+      fs.readFileSync(path.join(EXT_DIR, "rulesets/remote-quickfixes.json"), "utf8")
+    );
+    const originalFetch = globalThis.fetch;
+    const originalChrome = (globalThis as { chrome?: unknown }).chrome;
+    const storageMap = new Map<string, unknown>();
+    let updatedDnrRules: unknown[] = [];
+
+    try {
+      (globalThis as { chrome: unknown }).chrome = {
+        runtime: {
+          getURL: (p: string) => `chrome-extension://test-id/${p}`,
+        },
+        storage: {
+          local: {
+            get: async (key: string) => ({ [key]: storageMap.get(key) }),
+            set: async (obj: Record<string, unknown>) => {
+              for (const [k, v] of Object.entries(obj)) {
+                storageMap.set(k, v);
+              }
+            },
+          },
+        },
+        declarativeNetRequest: {
+          updateDynamicRules: async ({ addRules }: { addRules: unknown[] }) => {
+            updatedDnrRules = addRules;
+          },
+        },
+      };
+
+      globalThis.fetch = (async (url: string | URL | Request) => {
+        const href = String(url);
+        if (href.startsWith("chrome-extension://test-id/rulesets/remote-quickfixes.json")) {
+          return new Response(JSON.stringify(bundledRaw), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        return new Response("Not Found", { status: 404 });
+      }) as typeof fetch;
+
+      const summary = await syncRemoteQuickfixes({ force: true });
+      expect(summary.lastError).toBeNull();
+      expect(summary.remoteError).toBe("HTTP 404");
+      expect(summary.source).toBe("bundled");
+      expect(summary.counts.exactSites).toBeGreaterThanOrEqual(2);
+      expect(updatedDnrRules.length).toBeGreaterThan(0);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalChrome === undefined) {
+        delete (globalThis as { chrome?: unknown }).chrome;
+      } else {
+        (globalThis as { chrome?: unknown }).chrome = originalChrome;
+      }
+    }
   });
 });
 

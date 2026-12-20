@@ -36,3 +36,28 @@ redecanais.*,redecanaistv.*##.pm-ads-banner
 redecanais.*,redecanaistv.*###player:style(display: block !important;)
 redecanais.*,redecanaistv.*##html:style(overflow-y: auto !important; height: auto !important;)
 redecanais.*,redecanaistv.*##body:style(overflow: visible !important; height: auto !important; position: static !important;)
+
+! Valor Econômico / Globo.com
+||ads-library.globo.com^
+||ads-library.edglobo.com.br^
+||cdn.taboola-display.com^$third-party
+||s3.glbimg.com/*/ads/*
+valor.globo.com,globo.com##glb-ad
+valor.globo.com,globo.com##.banner-fix-cls
+valor.globo.com,globo.com##[id^="pub-"]
+valor.globo.com,globo.com##[id^="banner_"]
+valor.globo.com,globo.com##.publicidade
+valor.globo.com,globo.com##[class*="publicidade"]
+valor.globo.com,globo.com##[data-ad-unit]
+valor.globo.com,globo.com##.ad-unit
+valor.globo.com,globo.com##.ad-container
+valor.globo.com,globo.com##.glb-ad
+valor.globo.com,globo.com##div[id^="taboola-"]
+valor.globo.com,globo.com##.OUTBRAIN
+valor.globo.com,globo.com##.pirulito__container
+valor.globo.com,globo.com##.tbl-feed-container
+valor.globo.com,globo.com##.trc_related_container
+valor.globo.com,globo.com##.taboola-connect-placement
+valor.globo.com,globo.com##.mobiliarioAdblock
+valor.globo.com,globo.com###onesignal-slidedown-container
+valor.globo.com,globo.com###cookie-banner-lgpd

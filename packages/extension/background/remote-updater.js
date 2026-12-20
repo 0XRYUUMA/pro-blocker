@@ -1,5 +1,6 @@
 export const REMOTE_QUICKFIXES_URL =
   "https://raw.githubusercontent.com/0XRYUUMA/pro-blocker/main/packages/extension/rulesets/remote-quickfixes.json";
+export const BUNDLED_QUICKFIXES_PATH = "rulesets/remote-quickfixes.json";
 export const REMOTE_ALARM_NAME = "pro-blocker-remote-quickfixes-sync";
 export const REMOTE_SYNC_INTERVAL_MINUTES = 720;
 export const REMOTE_DNR_RULE_ID_BASE = 450000;
@@ -332,6 +333,8 @@ function summarizeRemoteState(state) {
     lastCheckedAt: state?.lastCheckedAt ?? null,
     lastUpdatedAt: state?.lastUpdatedAt ?? payload?.updatedAt ?? null,
     lastError: state?.lastError ?? null,
+    remoteError: state?.remoteError ?? null,
+    source: state?.source ?? null,
     counts: {
       popupDomains: payload?.popupDomains?.length ?? 0,
       exactSites: payload?.siteRules?.exact
@@ -382,6 +385,19 @@ export function getAllRemoteRuleIds() {
   return ids;
 }
 
+async function loadBundledQuickfixesPayload() {
+  if (typeof chrome === "undefined" || !chrome.runtime?.getURL) {
+    return null;
+  }
+  const url = chrome.runtime.getURL(BUNDLED_QUICKFIXES_PATH);
+  const resp = await fetch(url, { cache: "no-store" });
+  if (!resp.ok) {
+    throw new Error(`HTTP ${resp.status} (local)`);
+  }
+  const parsedJson = await resp.json();
+  return validateRemoteQuickfixesPayload(parsedJson);
+}
+
 export async function syncRemoteQuickfixes({ force = false } = {}) {
   const existing = await loadRawRemoteState();
   const now = Date.now();
@@ -390,6 +406,7 @@ export async function syncRemoteQuickfixes({ force = false } = {}) {
     headers["If-None-Match"] = existing.etag;
   }
 
+  let remoteError = null;
   try {
     const resp = await fetch(REMOTE_QUICKFIXES_URL, {
       method: "GET",
@@ -402,6 +419,8 @@ export async function syncRemoteQuickfixes({ force = false } = {}) {
         ...existing,
         lastCheckedAt: now,
         lastError: null,
+        remoteError: null,
+        source: existing.source ?? "remote",
       };
       await chrome.storage.local.set({ [REMOTE_STORAGE_KEY]: nextState });
       return summarizeRemoteState(nextState);
@@ -430,19 +449,51 @@ export async function syncRemoteQuickfixes({ force = false } = {}) {
       lastCheckedAt: now,
       lastUpdatedAt: now,
       lastError: null,
+      remoteError: null,
+      source: "remote",
       payload: validated,
     };
     await chrome.storage.local.set({ [REMOTE_STORAGE_KEY]: nextState });
     return summarizeRemoteState(nextState);
   } catch (err) {
-    const nextState = {
-      ...(existing ?? {}),
-      lastCheckedAt: now,
-      lastError: err?.message ?? String(err),
-    };
-    if (chrome.storage?.local) {
-      await chrome.storage.local.set({ [REMOTE_STORAGE_KEY]: nextState });
-    }
-    return summarizeRemoteState(nextState);
+    remoteError = err?.message ?? String(err);
   }
+
+  try {
+    const bundledValidated = await loadBundledQuickfixesPayload();
+    if (bundledValidated) {
+      const nextRules = buildRemoteDnrRules(bundledValidated);
+      if (chrome.declarativeNetRequest?.updateDynamicRules) {
+        await chrome.declarativeNetRequest.updateDynamicRules({
+          removeRuleIds: getAllRemoteRuleIds(),
+          addRules: nextRules,
+        });
+      }
+
+      const nextState = {
+        etag: existing?.etag ?? null,
+        lastCheckedAt: now,
+        lastUpdatedAt: now,
+        lastError: null,
+        remoteError,
+        source: "bundled",
+        payload: bundledValidated,
+      };
+      await chrome.storage.local.set({ [REMOTE_STORAGE_KEY]: nextState });
+      return summarizeRemoteState(nextState);
+    }
+  } catch {
+    // Fall through to report remoteError below
+  }
+
+  const nextState = {
+    ...(existing ?? {}),
+    lastCheckedAt: now,
+    lastError: remoteError,
+    remoteError,
+  };
+  if (chrome.storage?.local) {
+    await chrome.storage.local.set({ [REMOTE_STORAGE_KEY]: nextState });
+  }
+  return summarizeRemoteState(nextState);
 }

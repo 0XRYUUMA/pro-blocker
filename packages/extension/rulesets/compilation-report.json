@@ -92,7 +92,7 @@
     "rulesetId": "ruleset_quickfixes",
     "totalLines": 584,
     "networkRulesParsed": 107,
-    "dnrRulesEmitted": 66,
+    "dnrRulesEmitted": 70,
     "regexRulesEmitted": 2,
     "cosmeticRulesExtracted": 90,
     "scriptletRulesExtracted": 169,

@@ -143,6 +143,13 @@ function renderOverview() {
     const rf = state.remoteQuickfixes;
     if (rf?.lastError) {
       remoteSyncStatus.textContent = `Erro sync: ${rf.lastError}`;
+    } else if (rf?.source === "bundled" && rf?.lastUpdatedAt) {
+      const when = new Date(rf.lastUpdatedAt).toLocaleString("pt-BR");
+      const total =
+        (rf.counts?.dnrRules ?? 0) +
+        (rf.counts?.exactSites ?? 0) +
+        (rf.counts?.wildcardSites ?? 0);
+      remoteSyncStatus.textContent = `Local (${total}) · ${when}${rf.remoteError ? ` (remoto: ${rf.remoteError})` : ""}`;
     } else if (rf?.lastUpdatedAt) {
       const when = new Date(rf.lastUpdatedAt).toLocaleString("pt-BR");
       const total =
@@ -572,6 +579,10 @@ remoteSyncBtn?.addEventListener("click", async () => {
     await refresh();
     if (res?.lastError) {
       showToast(`Falha na sincronização: ${res.lastError}`);
+    } else if (res?.source === "bundled") {
+      showToast(
+        `Quick Fixes locais aplicados${res.remoteError ? ` (remoto indisponível: ${res.remoteError})` : ""}.`
+      );
     } else {
       showToast("Quick Fixes remotos sincronizados.");
     }
